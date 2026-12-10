@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Podniková ekonomika I – Zápočtový trenažér (Cv. 2–5)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#2C5282',
+              900: '#1B365D',
+              950: '#122440',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F1F5F9;
+      color: #0F172A;
+    }
+    /* Hide number input spinners for cleaner academic UI */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    .tab-scroll::-webkit-scrollbar {
+      height: 4px;
+    }
+    .tab-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER & NAVIGATION -->
+  <header class="bg-[#1B365D] text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Top Bar: Brand + Live Stats + Formula Cheat Sheet Button -->
+      <div class="flex flex-wrap items-center justify-between py-3.5 gap-3 border-b border-white/15">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center font-extrabold text-lg tracking-tight text-amber-300 border border-white/20">
+            PE1
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold leading-tight">Podniková ekonomika I</h1>
+            <p class="text-xs text-blue-200">Interaktivní trenažér na zápočet (Cvičení 2–5)</p>
+          </div>
+        </div>
+
+        <!-- Live Session Stats -->
+        <div class="flex items-center gap-2 sm:gap-4 flex-wrap">
+          <div class="flex items-center gap-3 bg-[#122440]/80 px-3.5 py-1.5 rounded-xl border border-white/10 text-xs sm:text-sm">
+            <div class="text-center">
+              <span class="text-blue-200 block text-[10px] uppercase tracking-wider">Vyřešeno</span>
+              <span id="stat-solved" class="font-bold text-white">0</span>
+            </div>
+            <div class="h-6 w-px bg-white/15"></div>
+            <div class="text-center">
+              <span class="text-blue-200 block text-[10px] uppercase tracking-wider">Úspěšnost</span>
+              <span id="stat-rate" class="font-bold text-emerald-400">0 %</span>
+            </div>
+            <div class="h-6 w-px bg-white/15"></div>
+            <div class="text-center">
+              <span class="text-blue-200 block text-[10px] uppercase tracking-wider">Série</span>
+              <span id="stat-streak" class="font-bold text-amber-300">0 🔥</span>
+            </div>
+          </div>
+
+          <button onclick="toggleCheatSheet()" class="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition shadow-sm cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            </svg>
+            <span>Tahák vzorců</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Module Tabs -->
+      <nav class="flex items-center gap-1.5 py-2.5 overflow-x-auto tab-scroll" aria-label="Navigace modulů">
+        <button onclick="switchModule('cv2')" id="tab-cv2" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+          Cv. 2: Rozvaha (Aktiva / Pasiva)
+        </button>
+        <button onclick="switchModule('cv3')" id="tab-cv3" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+          Cv. 3: Výrobní kapacita
+        </button>
+        <button onclick="switchModule('cv4')" id="tab-cv4" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+          Cv. 4: Kalkulace nákladů
+        </button>
+        <button onclick="switchModule('cv5')" id="tab-cv5" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+          Cv. 5: Nákladové funkce &amp; Bod zvratu
+        </button>
+        <button onclick="switchModule('test')" id="tab-test" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer flex items-center gap-1.5">
+          <span>🎯 Zkušební zápočtový test (Mix 6 úloh)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Toast Notification Banner -->
+    <div id="toast-box" class="hidden mb-4 p-3.5 rounded-xl border text-sm font-medium flex items-center justify-between shadow-sm">
+      <span id="toast-text"></span>
+      <button onclick="hideToast()" class="ml-4 text-xs underline opacity-80 hover:opacity-100 cursor-pointer">Zavřít</button>
+    </div>
+
+    <!-- Dynamic Workspace Container -->
+    <div id="app-workspace"></div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
+    Podniková ekonomika I • Dynamický generátor příkladů k zápočtu (Cvičení 2, 3, 4 a 5) • Všechny hodnoty se generují náhodně pro neomezené procvičování.
+  </footer>
+
+  <!-- FORMULA CHEAT SHEET MODAL / DRAWER -->
+  <div id="cheat-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#1B365D] text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold">Rychlý tahák vzorců a pravidel k zápočtu</h2>
+          <p class="text-xs text-blue-200">Přehled vzorců, jednotek a nejčastějších zápočtových chytáků</p>
+        </div>
+        <button onclick="toggleCheatSheet()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <!-- Cv 2 -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h3 class="font-bold text-[#1B365D] mb-1.5">Cvičení 2: Rozvaha, Aktiva a Pasiva</h3>
+          <ul class="list-disc pl-5 space-y-1 text-slate-700">
+            <li><strong>Bilanční rovnice:</strong> <code class="bg-white px-1.5 py-0.5 rounded border">Aktiva celkem = Pasiva celkem</code> (Majetek = Vlastní kapitál + Cizí zdroje).</li>
+            <li><strong>Základní kapitál (ZK):</strong> <code class="bg-white px-1.5 py-0.5 rounded border">ZK = počet akcií × nominální hodnota</code>.</li>
+            <li><strong>Emisní ážio:</strong> <code class="bg-white px-1.5 py-0.5 rounded border">Emisní ážio = počet akcií × (emisní cena − nominální hodnota)</code>.</li>
+            <li class="text-amber-800 font-medium">⚠️ Chyták: <strong>Tržní cena</strong> akcie (kurz na burze) se do rozvahy neúčtuje! Movitý majetek je DHM až od <strong>80 000 Kč</strong> (a doby použitelnosti &gt; 1 rok), ale <strong>pozemek</strong> je DHM vždy bez ohledu na cenu.</li>
+          </ul>
+        </div>
+
+        <!-- Cv 3 -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h3 class="font-bold text-[#1B365D] mb-1.5">Cvičení 3: Výrobní kapacita a koeficienty</h3>
+          <ul class="list-disc pl-5 space-y-1 text-slate-700">
+            <li><strong>Využitelný časový fond:</strong> <code class="bg-white px-1.5 py-0.5 rounded border">T<sub>v</sub> = pracovní dny × počet směn × délka směny × (1 − ztráty)</code>.</li>
+            <li><strong>Výrobní kapacita:</strong> <code class="bg-white px-1.5 py-0.5 rounded border">Q<sub>p</sub> = T<sub>v</sub> × v<sub>k</sub> = T<sub>v</sub> / t<sub>k</sub></code> (vždy z <em>kapacitní</em> normy, nikoliv podnikové!).</li>
+            <li><strong>Koeficienty využití:</strong> <code class="bg-white px-1.5 py-0.5 rounded border">k<sub>p</sub> = q<sub>plán</sub> / Q<sub>p</sub></code> • <code class="bg-white px-1.5 py-0.5 rounded border">k<sub>int</sub> = t<sub>k</sub> / t<sub>plán</sub></code> • <code class="bg-white px-1.5 py-0.5 rounded border">k<sub>ext</sub> = T<sub>plán</sub> / T<sub>v</sub></code> • Platí: <code class="bg-white px-1.5 py-0.5 rounded border">k<sub>p</sub> = k<sub>int</sub> × k<sub>ext</sub></code>.</li>
+            <li class="text-amber-800 font-medium">⚠️ Chyták: Potřebný počet strojů zaokrouhlujeme vždy <strong>NAHORU</strong> (<code class="bg-white px-1 rounded">Math.ceil</code>), aby podnik stihl splnit plán. Počet výrobků montovaných současně na ploše a počet celých cyklů za rok zaokrouhlujeme <strong>DOLŮ</strong> (<code class="bg-white px-1 rounded">Math.floor</code>).</li>
+          </ul>
+        </div>
+
+        <!-- Cv 4 -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h3 class="font-bold text-[#1B365D] mb-1.5">Cvičení 4: Kalkulace úplných a neúplných nákladů</h3>
+          <ul class="list-disc pl-5 space-y-1 text-slate-700">
+            <li><strong>Rozvrhová sazba:</strong> <code class="bg-white px-1.5 py-0.5 rounded border">RS = nepřímé náklady za období / celková rozvrhová základna za období</code>.</li>
+            <li><strong>Úplné vlastní náklady (ÚVN):</strong> <code class="bg-white px-1.5 py-0.5 rounded border">Přímý materiál + Přímé mzdy + Ostatní přímé náklady + Režie na ks</code>. Prodejní cena = <code class="bg-white px-1.5 py-0.5 rounded border">ÚVN × (1 + zisková přirážka)</code>.</li>
+            <li><strong>Neúplné kalkulace:</strong> <code class="bg-white px-1.5 py-0.5 rounded border">Variabilní režie = VN − PN</code> • <code class="bg-white px-1.5 py-0.5 rounded border">Příspěvek na úhradu (PÚ) = Cena − VN</code> • <code class="bg-white px-1.5 py-0.5 rounded border">Hrubé rozpětí (HR) = Cena − PN</code>.</li>
+            <li class="text-amber-800 font-medium">⚠️ Chyták: Rentabilita na bázi PÚ je <code class="bg-white px-1 rounded">PÚ / Cena</code> (v %). Fixní režie se v neúplné kalkulaci na jednotlivé výrobky nerozpouští!</li>
+          </ul>
+        </div>
+
+        <!-- Cv 5 -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h3 class="font-bold text-[#1B365D] mb-1.5">Cvičení 5: Nákladové funkce a Bod zvratu</h3>
+          <ul class="list-disc pl-5 space-y-1 text-slate-700">
+            <li><strong>Nákladová funkce:</strong> <code class="bg-white px-1.5 py-0.5 rounded border">TC(q) = FC + AVC · q</code> • Bod lhostejnosti 2 technologií: <code class="bg-white px-1.5 py-0.5 rounded border">FC<sub>1</sub> + AVC<sub>1</sub>·q = FC<sub>2</sub> + AVC<sub>2</sub>·q</code>.</li>
+            <li><strong>Bod zvratu (BZ):</strong> <code class="bg-white px-1.5 py-0.5 rounded border">q<sub>BZ</sub> = FC / (p − AVC)</code> (v kusech) • <code class="bg-white px-1.5 py-0.5 rounded border">Q<sub>BZ</sub> = FC / (1 − b)</code> (v Kč).</li>
+            <li><strong>Koeficient bezpečnosti:</strong> <code class="bg-white px-1.5 py-0.5 rounded border">k<sub>B</sub> = (q<sub>plán</sub> − q<sub>BZ</sub>) / q<sub>plán</sub></code>.</li>
+            <li><strong>Objem pro požadovaný zisk Z:</strong> <code class="bg-white px-1.5 py-0.5 rounded border">q<sub>Z</sub> = (FC + Z) / (p − AVC)</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end">
+        <button onclick="toggleCheatSheet()" class="bg-[#1B365D] hover:bg-[#2C5282] text-white font-semibold px-4 py-2 rounded-xl text-sm cursor-pointer">
+          Rozumím, zavřít tahák
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE & UTILITY HELPERS
+    // =========================================================================
+    const state = {
+      activeModule: 'cv2',
+      subMode: {
+        cv2: 'A', // A: Třídění A/P + dopočet, B: Rozvahové operace, C: ZK a Emisní ážio
+        cv3: 'A', // A: Strojová kapacita & koeficienty, B: Plošná kapacita
+        cv4: 'A', // A: Úplná kalkulace & RS, B: Neúplná kalkulace (PÚ vs. HR)
+        cv5: 'A', // A: Bod zvratu + graf, B: Volba mezi dvěma technologiemi
+      },
+      stats: {
+        solved: 0,
+        correctTasks: 0,
+        streak: 0,
+      },
+      currentTask: null,
+      testSession: null, // Holds 6 mixed tasks when in 'test' module
+    };
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function fmtNum(n, decimals = 0) {
+      if (n === null || n === undefined || isNaN(n)) return '—';
+      return n.toLocaleString('cs-CZ', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+    }
+
+    function parseUserNumber(val) {
+      if (val === null || val === undefined) return NaN;
+      const cleaned = String(val).trim().replace(/\s+/g, '').replace(',', '.');
+      if (cleaned === '') return NaN;
+      return Number(cleaned);
+    }
+
+    // Check numeric answer with tolerance (relative 0.4% or absolute minimum threshold)
+    function isApproxEqual(userVal, expectedVal, relTol = 0.004, absTol = 0.05) {
+      if (isNaN(userVal)) return false;
+      const diff = Math.abs(userVal - expectedVal);
+      if (expectedVal === 0) return diff <= absTol;
+      return diff <= Math.max(Math.abs(expectedVal) * relTol, absTol);
+    }
+
+    function updateStatsUI() {
+      document.getElementById('stat-solved').textContent = state.stats.solved;
+      const rate = state.stats.solved === 0 ? 0 : Math.round((state.stats.correctTasks / state.stats.solved) * 100);
+      document.getElementById('stat-rate').textContent = `${rate} %`;
+      document.getElementById('stat-streak').textContent = `${state.stats.streak} 🔥`;
+    }
+
+    function recordAttempt(allCorrect) {
+      state.stats.solved += 1;
+      if (allCorrect) {
+        state.stats.correctTasks += 1;
+        state.stats.streak += 1;
+      } else {
+        state.stats.streak = 0;
+      }
+      updateStatsUI();
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-text');
+      box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-red-50', 'border-red-300', 'text-red-900', 'bg-amber-50', 'border-amber-300', 'text-amber-900');
+      if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+      } else if (type === 'error') {
+        box.classList.add('bg-red-50', 'border-red-300', 'text-red-900');
+      } else {
+        box.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+      }
+      text.textContent = msg;
+    }
+
+    function hideToast() {
+      document.getElementById('toast-box').classList.add('hidden');
+    }
+
+    function toggleCheatSheet() {
+      const modal = document.getElementById('cheat-modal');
+      modal.classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 2. DATA BANKS & DYNAMIC PROBLEM GENERATORS
+    // =========================================================================
+
+    // --- CVIČENÍ 2: Banka 28 rozvahových položek ---
+    const BALANCE_ITEMS_BANK = [
+      { id: 'dhm', name: 'Dlouhodobý hmotný majetek', side: 'A', group: 'Stálá aktiva', reason: 'Jde o majetek podniku sloužící déle než 1 rok (stroje, budovy, auta).' },
+      { id: 'dnm', name: 'Dlouhodobý nehmotný majetek', side: 'A', group: 'Stálá aktiva', reason: 'Nehmotný majetek s dobou použitelnosti > 1 rok (software, patenty, licence).' },
+      { id: 'dfm', name: 'Dlouhodobý finanční majetek', side: 'A', group: 'Stálá aktiva', reason: 'Dlouhodobé cenné papíry, podíly v dceřiných firmách či dlouhodobé půjčky poskytnuté jiným.' },
+      { id: 'pozemky', name: 'Pozemky', side: 'A', group: 'Stálá aktiva', reason: 'Pozemky jsou vždy dlouhodobým hmotným majetkem podniku (neodepisují se).' },
+      { id: 'stavby', name: 'Stavby a výrobní haly', side: 'A', group: 'Stálá aktiva', reason: 'Nemovitý majetek podniku – patří do dlouhodobého hmotného majetku (Aktiva).' },
+      { id: 'material', name: 'Zásoby materiálu', side: 'A', group: 'Oběžná aktiva', reason: 'Suroviny a materiál na skladě jsou majetkem firmy (oběžná aktiva).' },
+      { id: 'zbozi', name: 'Zásoby zboží', side: 'A', group: 'Oběžná aktiva', reason: 'Zboží nakoupené za účelem dalšího prodeje je oběžným majetkem podniku.' },
+      { id: 'vyrobky', name: 'Zásoby hotových výrobků', side: 'A', group: 'Oběžná aktiva', reason: 'Vlastní výrobky na skladě představují oběžný majetek firmy.' },
+      { id: 'nedok', name: 'Nedokončená výroba', side: 'A', group: 'Oběžná aktiva', reason: 'Rozpracované produkty ve výrobě jsou součástí zásob (Oběžná aktiva).' },
+      { id: 'kpohl', name: 'Krátkodobé pohledávky z obchodních vztahů', side: 'A', group: 'Oběžná aktiva', reason: 'Pohledávky = peníze, které odběratelé dluží nám (náš majetkový nárok → Aktiva).' },
+      { id: 'dpohl', name: 'Dlouhodobé pohledávky', side: 'A', group: 'Oběžná aktiva', reason: 'Pohledávky se splatností delší než 1 rok – stále jde o majetek (Aktiva).' },
+      { id: 'kfm', name: 'Krátkodobý finanční majetek', side: 'A', group: 'Oběžná aktiva', reason: 'Krátkodobé cenné papíry a termínované vklady do 1 roku (Aktiva).' },
+      { id: 'pokladna', name: 'Peněžní prostředky v pokladně', side: 'A', group: 'Oběžná aktiva', reason: 'Hotovost v pokladně je nejlikvidnější složkou majetku (Aktiva).' },
+      { id: 'ucet', name: 'Peněžní prostředky na bankovních účtech', side: 'A', group: 'Oběžná aktiva', reason: 'Peníze na běžném účtu jsou majetkem podniku (Aktiva).' },
+      { id: 'zk', name: 'Základní kapitál', side: 'P', group: 'Vlastní kapitál', reason: 'Peněžní i nepeněžní vklady vlastníků při založení/navýšení firmy → zdroj financování (Pasiva).' },
+      { id: 'azio', name: 'Emisní ážio', side: 'P', group: 'Vlastní kapitál', reason: 'Rozdíl mezi emisní cenou a nominální hodnotou akcií – součást kapitálových fondů (Pasiva).' },
+      { id: 'rfond', name: 'Rezervní fond', side: 'P', group: 'Vlastní kapitál', reason: 'Fond tvořený ze zisku – vnitřní vlastní zdroj financování (Pasiva).' },
+      { id: 'sfond', name: 'Statutární fondy', side: 'P', group: 'Vlastní kapitál', reason: 'Fondy tvořené ze zisku podle stanov společnosti (Vlastní kapitál → Pasiva).' },
+      { id: 'nzml', name: 'Nerozdělený zisk minulých let', side: 'P', group: 'Vlastní kapitál', reason: 'Zisk z předchozích let ponechaný ve firmě k financování rozvoje (Vlastní kapitál → Pasiva).' },
+      { id: 'vhbo', name: 'Výsledek hospodaření běžného účetního období', side: 'P', group: 'Vlastní kapitál', reason: 'Zisk (nebo ztráta se znaménkem minus) běžného roku patří do vlastního kapitálu (Pasiva).' },
+      { id: 'rezervy', name: 'Rezervy (zákonné a ostatní)', side: 'P', group: 'Cizí zdroje', reason: 'Rezervy na budoucí rizika a výdaje (např. na opravy) jsou cizím zdrojem krytí (Pasiva).' },
+      { id: 'duver', name: 'Dlouhodobé bankovní úvěry', side: 'P', group: 'Cizí zdroje', reason: 'Dluh vůči bance se splatností nad 1 rok – cizí zdroj financování (Pasiva).' },
+      { id: 'kuver', name: 'Krátkodobé bankovní úvěry', side: 'P', group: 'Cizí zdroje', reason: 'Provozní či kontokorentní úvěr od banky do 1 roku – cizí zdroj (Pasiva).' },
+      { id: 'kzav', name: 'Krátkodobé závazky k dodavatelům', side: 'P', group: 'Cizí zdroje', reason: 'Neuhrazené faktury, které firma dluží dodavatelům – cizí zdroj (Pasiva).' },
+      { id: 'dzav', name: 'Dlouhodobé závazky k dodavatelům', side: 'P', group: 'Cizí zdroje', reason: 'Obchodní závazky se splatností delší než 1 rok – cizí zdroj (Pasiva).' },
+      { id: 'zam', name: 'Krátkodobé závazky k zaměstnancům', side: 'P', group: 'Cizí zdroje', reason: 'Nevyplacené mzdy zaměstnancům k rozvahovému dni – dluh podniku (Pasiva).' },
+      { id: 'fu', name: 'Závazky k finančnímu úřadu (daně)', side: 'P', group: 'Cizí zdroje', reason: 'Daňový dluh vůči státu – cizí zdroj financování (Pasiva).' },
+      { id: 'kapfond', name: 'Ostatní kapitálové fondy', side: 'P', group: 'Vlastní kapitál', reason: 'Příplatky společníků mimo základní kapitál či dary – součást vlastního kapitálu (Pasiva).' }
+    ];
+
+    function generateCv2ModeA() {
+      const assetsPool = shuffleArray(BALANCE_ITEMS_BANK.filter(i => i.side === 'A'));
+      const passivesPool = shuffleArray(BALANCE_ITEMS_BANK.filter(i => i.side === 'P'));
+
+      const numA = randInt(5, 6);
+      const numP = randInt(5, 6);
+      const chosenA = assetsPool.slice(0, numA).map(item => ({
+        ...item,
+        amount: randInt(12, 480) * 10,
+      }));
+      const chosenP = passivesPool.slice(0, numP).map(item => ({
+        ...item,
+        amount: randInt(15, 450) * 10,
+      }));
+
+      // Balance total A and total P by adjusting the hidden item
+      const hideAsset = Math.random() < 0.5;
+      let hiddenItem;
+      if (hideAsset) {
+        const idx = randInt(0, chosenA.length - 1);
+        const sumOtherA = chosenA.reduce((acc, it, i) => (i === idx ? acc : acc + it.amount), 0);
+        const sumP = chosenP.reduce((acc, it) => acc + it.amount, 0);
+        if (sumP <= sumOtherA + 50) {
+          chosenP[0].amount += (sumOtherA - sumP) + randInt(10, 80) * 10;
+        }
+        const finalSumP = chosenP.reduce((acc, it) => acc + it.amount, 0);
+        chosenA[idx].amount = finalSumP - sumOtherA;
+        chosenA[idx].isHidden = true;
+        hiddenItem = chosenA[idx];
+      } else {
+        const idx = randInt(0, chosenP.length - 1);
+        const sumOtherP = chosenP.reduce((acc, it, i) => (i === idx ? acc : acc + it.amount), 0);
+        const sumA = chosenA.reduce((acc, it) => acc + it.amount, 0);
+        if (sumA <= sumOtherP + 50) {
+          chosenA[0].amount += (sumOtherP - sumA) + randInt(10, 80) * 10;
+        }
+        const finalSumA = chosenA.reduce((acc, it) => acc + it.amount, 0);
+        chosenP[idx].amount = finalSumA - sumOtherP;
+        chosenP[idx].isHidden = true;
+        hiddenItem = chosenP[idx];
+      }
+
+      const allItems = shuffleArray([...chosenA, ...chosenP]).map(it => ({
+        ...it,
+        userSide: null, // 'A' or 'P'
+      }));
+
+      const totalBalance = chosenA.reduce((s, it) => s + it.amount, 0);
+
+      return {
+        module: 'cv2',
+        subMode: 'A',
+        title: 'Cv. 2 – Režim A: Třídění rozvahových položek a bilanční rovnice',
+        items: allItems,
+        hiddenItem,
+        totalBalance,
+        checked: false,
+      };
+    }
+
+    // --- CVIČENÍ 2: Režim B (Rozvahové operace) ---
+    const OPERATIONS_BANK = [
+      {
+        text: () => `Firma přijala půjčku od společníka v hotovosti ve výši ${randInt(20, 90) * 1000} Kč.`,
+        type: '+A/+P',
+        detail: '+ Peněžní prostředky v pokladně (Aktiva) / + Závazky (Pasiva)',
+        why: 'Přibyla hotovost v pokladně (+A) a zároveň vznikl dluh vůči věřiteli (+P).'
+      },
+      {
+        text: () => `Firma přijala fakturu od dodavatele za nakoupené zboží v hodnotě ${randInt(30, 250) * 1000} Kč.`,
+        type: '+A/+P',
+        detail: '+ Zásoby zboží (Aktiva) / + Krátkodobé závazky k dodavatelům (Pasiva)',
+        why: 'Zvýšily se zásoby na skladě (+A) a vznikl neuhrazený závazek dodavateli (+P).'
+      },
+      {
+        text: () => `Firma z běžného účtu zaplatila dodavateli fakturu za zboží ve výši ${randInt(25, 180) * 1000} Kč.`,
+        type: '-A/-P',
+        detail: '− Peněžní prostředky na účtech (Aktiva) / − Krátkodobé závazky k dodavatelům (Pasiva)',
+        why: 'Ubylo peněz na účtu (−A) a současně zanikl dluh vůči dodavateli (−P).'
+      },
+      {
+        text: () => `Firma si vzala bankovní úvěr ${randInt(2, 15) * 100000} Kč, který jí banka připsala na běžný účet.`,
+        type: '+A/+P',
+        detail: '+ Peněžní prostředky na účtech (Aktiva) / + Závazky k úvěrovým institucím (Pasiva)',
+        why: 'Vzrostl zůstatek na účtu (+A) a vzrostl úvěrový dluh bance (+P).'
+      },
+      {
+        text: () => `CHYTÁK: Firma přijala fakturu od dodavatele za nakoupený notebook v hodnotě ${randInt(14, 45) * 1000} Kč (hranice DHM je 80 000 Kč).`,
+        type: '+A/+P',
+        detail: '+ Zásoby materiálu / drobný majetek (Aktiva) / + Krátkodobé závazky (Pasiva)',
+        why: 'Notebook stojí méně než 80 000 Kč, proto nejde do dlouhodobého majetku, ale do zásob (drobný majetek +A) a roste závazek (+P).'
+      },
+      {
+        text: () => `Firma splácí z běžného účtu jistinu bankovního úvěru ve výši ${randInt(15, 80) * 1000} Kč.`,
+        type: '-A/-P',
+        detail: '− Peněžní prostředky na účtech (Aktiva) / − Závazky k úvěrovým institucím (Pasiva)',
+        why: 'Ubylo peněz na účtu (−A) a snížil se nesplacený úvěr (−P).'
+      },
+      {
+        text: () => `Odběratel zaplatil na běžný účet firmy dlužnou fakturu ve výši ${randInt(20, 140) * 1000} Kč.`,
+        type: '+A/-A',
+        detail: '+ Peněžní prostředky na účtech (Aktiva) / − Krátkodobé pohledávky (Aktiva)',
+        why: 'Změnila se pouze struktura aktiv: přibyly peníze na účtu (+A) a zanikla pohledávka (−A).'
+      },
+      {
+        text: () => `CHYTÁK: Firma nakoupila v hotovosti pozemek v hodnotě ${randInt(45, 75) * 1000} Kč pro budoucí stavbu.`,
+        type: '+A/-A',
+        detail: '+ Dlouhodobý hmotný majetek (Aktiva) / − Peněžní prostředky v pokladně (Aktiva)',
+        why: 'Pozemek je vždy dlouhodobý hmotný majetek bez ohledu na cenovou hranici 80 tis. Kč (+A), zároveň ubyla hotovost (−A).'
+      },
+      {
+        text: () => `Firma koupila na fakturu nový dodávkový automobil v hodnotě ${randInt(450, 890) * 1000} Kč.`,
+        type: '+A/+P',
+        detail: '+ Dlouhodobý hmotný majetek (Aktiva) / + Závazky k dodavatelům (Pasiva)',
+        why: 'Automobil přesahuje hranici 80 000 Kč a slouží > 1 rok → roste DHM (+A) a závazek z nákupu (+P).'
+      },
+      {
+        text: () => `Valná hromada rozhodla o převodu nerozděleného zisku minulých let (${randInt(2, 9) * 100000} Kč) na zvýšení základního kapitálu.`,
+        type: '+P/-P',
+        detail: '+ Základní kapitál (Pasiva) / − Nerozdělený zisk minulých let (Pasiva)',
+        why: 'Jde o přesun uvnitř vlastního kapitálu na straně pasiv (+P / −P), aktiva se nemění.'
+      },
+      {
+        text: () => `Podnik zvyšuje základní kapitál upsáním vkladu nového společníka ve výši ${randInt(3, 12) * 100000} Kč.`,
+        type: '+A/+P',
+        detail: '+ Pohledávky za upsaný základní kapitál (Aktiva) / + Základní kapitál (Pasiva)',
+        why: 'Okamžikem upsání vzniká podniku pohledávka za společníkem (+A) a zvyšuje se základní kapitál (+P).'
+      },
+      {
+        text: () => `Nový společník splatil svůj dříve upsaný peněžní vklad na běžný účet podniku (${randInt(3, 12) * 100000} Kč).`,
+        type: '+A/-A',
+        detail: '+ Peněžní prostředky na účtech (Aktiva) / − Pohledávky za upsaný ZK (Aktiva)',
+        why: 'Přibyly peníze na běžném účtu (+A) a zanikla pohledávka za upsaný vklad (−A).'
+      },
+      {
+        text: () => `Podnik vybral z běžného účtu hotovost do pokladny ve výši ${randInt(15, 60) * 1000} Kč.`,
+        type: '+A/-A',
+        detail: '+ Peněžní prostředky v pokladně (Aktiva) / − Peněžní prostředky na účtech (Aktiva)',
+        why: 'Přesun peněz mezi pokladnou (+A) a bankovním účtem (−A).'
+      },
+      {
+        text: () => `Podnik uhradil z běžného účtu daň z příjmů finančnímu úřadu ve výši ${randInt(25, 110) * 1000} Kč.`,
+        type: '-A/-P',
+        detail: '− Peněžní prostředky na účtech (Aktiva) / − Závazky k finančnímu úřadu (Pasiva)',
+        why: 'Ubylo peněz na účtu (−A) a snížil se daňový závazek vůči státu (−P).'
+      }
+    ];
+
+    function generateCv2ModeB(count = 5) {
+      const selected = shuffleArray(OPERATIONS_BANK).slice(0, count).map((op, idx) => ({
+        id: idx,
+        text: op.text(),
+        type: op.type,
+        detail: op.detail,
+        why: op.why,
+        userType: '',
+      }));
+      return {
+        module: 'cv2',
+        subMode: 'B',
+        title: 'Cv. 2 – Režim B: Určení typu rozvahové operace',
+        operations: selected,
+        checked: false,
+      };
+    }
+
+    // --- CVIČENÍ 2: Režim C (Základní kapitál a Emisní ážio) ---
+    function generateCv2ModeC() {
+      const shares = randInt(2, 25) * 10000;
+      const nominal = pickRandom([100, 200, 500, 1000, 2000]);
+      const premium = pickRandom([50, 100, 150, 200, 250, 300]);
+      const issuePrice = nominal + premium;
+      const marketPrice = issuePrice + pickRandom([40, 80, 120, 150, 250]);
+
+      const zk = shares * nominal;
+      const agio = shares * (issuePrice - nominal);
+
+      return {
+        module: 'cv2',
+        subMode: 'C',
+        title: 'Cv. 2 – Režim C: Základní kapitál a Emisní ážio',
+        shares,
+        nominal,
+        issuePrice,
+        marketPrice,
+        expected: { zk, agio },
+        checked: false,
+      };
+    }
+
+    // --- CVIČENÍ 3: Režim A (Strojová kapacita a koeficienty) ---
+    function generateCv3ModeA() {
+      const days = pickRandom([250, 255, 260]);
+      const shifts = pickRandom([2, 3]);
+      const shiftHours = 8;
+      const lossPct = pickRandom([4, 5, 6, 8, 10]);
+
+      const tv = days * shifts * shiftHours * (1 - lossPct / 100); // exact integer
+      // Choose tk in minutes so Qp is clean
+      const tkMin = pickRandom([3, 4, 5, 6, 10, 12]);
+      const tPlanMin = tkMin + pickRandom([1, 2, 3]);
+
+      const tvMin = tv * 60;
+      const qp = tvMin / tkMin; // exact integer pieces/year
+
+      // Plan volume (70% to 88% of Qp)
+      const ratio = randInt(70, 86) / 100;
+      const qPlan = Math.round((qp * ratio) / 100) * 100;
+
+      // Target volume requiring multiple machines
+      const targetMultiplier = randInt(14, 34) / 10; // e.g. 1.8x to 3.4x capacity
+      const qTarget = Math.round((qp * targetMultiplier) / 500) * 500;
+      const minMachines = Math.ceil(qTarget / qp);
+
+      const kp = (qPlan / qp) * 100; // %
+      const kint = (tkMin / tPlanMin) * 100; // %
+      const tPlanHours = (qPlan * tPlanMin) / 60;
+      const kext = (tPlanHours / tv) * 100; // %
+
+      return {
+        module: 'cv3',
+        subMode: 'A',
+        title: 'Cv. 3 – Režim A: Strojová výrobní kapacita a koeficienty',
+        days,
+        shifts,
+        shiftHours,
+        lossPct,
+        tkMin,
+        tPlanMin,
+        qPlan,
+        qTarget,
+        expected: {
+          tv,
+          qp,
+          kp,
+          kint,
+          kext,
+          minMachines,
+        },
+        checked: false,
+      };
+    }
+
+    // --- CVIČENÍ 3: Režim B (Plošná kapacita montážního provozu) ---
+    function generateCv3ModeB() {
+      const days = pickRandom([250, 260]);
+      const shifts = 2;
+      const shiftHours = 8;
+      const tv = days * shifts * shiftHours;
+
+      const totalArea = pickRandom([3000, 3600, 4000, 4500, 5000]);
+      const auxPct = pickRandom([35, 40, 45, 50]);
+      const prodArea = totalArea * (1 - auxPct / 100);
+
+      const lengthM = pickRandom([20, 25, 40, 50]);
+      const widthM = pickRandom([2, 3, 4]);
+      const productArea = lengthM * widthM;
+      const zonePct = pickRandom([110, 115, 120, 125]);
+      const neededAreaPerUnit = productArea * (zonePct / 100);
+
+      const concurrentUnits = Math.floor(prodArea / neededAreaPerUnit);
+      const cycleDays = pickRandom([6, 8, 9, 10, 12]);
+      const cycleHours = cycleDays * shifts * shiftHours;
+
+      const turnsExact = tv / cycleHours;
+      const turnsFloor = Math.floor(turnsExact);
+      const qpReasoning = concurrentUnits * turnsFloor;
+      const qpFormula = concurrentUnits * turnsExact;
+
+      return {
+        module: 'cv3',
+        subMode: 'B',
+        title: 'Cv. 3 – Režim B: Plošná kapacita montážního provozu',
+        days,
+        shifts,
+        shiftHours,
+        totalArea,
+        auxPct,
+        lengthM,
+        widthM,
+        zonePct,
+        cycleDays,
+        expected: {
+          tv,
+          prodArea,
+          cycleHours,
+          neededAreaPerUnit,
+          concurrentUnits,
+          turnsFloor,
+          turnsExact,
+          qpReasoning,
+          qpFormula,
+        },
+        checked: false,
+      };
+    }
+
+    // --- CVIČENÍ 4: Režim A (Kalkulace úplných nákladů) ---
+    function generateCv4ModeA() {
+      const pairs = [
+        ['Benzínový motor', 'Elektromotor'],
+        ['Horské kolo', 'Trekingové kolo'],
+        ['Kancelářský stůl', 'Konferenční stůl'],
+        ['Výrobek Alfa', 'Výrobek Beta'],
+      ];
+      const [prod1, prod2] = pickRandom(pairs);
+
+      const q1 = randInt(3, 9) * 100;
+      const q2 = randInt(3, 8) * 100;
+
+      const mat1 = randInt(40, 180) * 10;
+      const mat2 = randInt(50, 240) * 10;
+      const wage1 = randInt(8, 35) * 10;
+      const wage2 = randInt(10, 45) * 10;
+      const opn1 = randInt(3, 15) * 10;
+      const opn2 = randInt(4, 20) * 10;
+
+      const pn1 = mat1 + wage1 + opn1;
+      const pn2 = mat2 + wage2 + opn2;
+
+      const baseType = pickRandom(['mat', 'wage', 'pn']);
+      const baseLabels = {
+        mat: 'přímý materiál (Kč)',
+        wage: 'přímé mzdy (Kč)',
+        pn: 'přímé náklady celkem (Kč)',
+      };
+
+      const totalMat = q1 * mat1 + q2 * mat2;
+      const totalWage = q1 * wage1 + q2 * wage2;
+      const totalPn = q1 * pn1 + q2 * pn2;
+
+      const totalBase = baseType === 'mat' ? totalMat : baseType === 'wage' ? totalWage : totalPn;
+      const unitBase1 = baseType === 'mat' ? mat1 : baseType === 'wage' ? wage1 : pn1;
+      const unitBase2 = baseType === 'mat' ? mat2 : baseType === 'wage' ? wage2 : pn2;
+
+      const totalOverhead = randInt(25, 95) * 10000;
+      const markupPct = pickRandom([15, 20, 25, 30]);
+
+      const rs = totalOverhead / totalBase;
+      const ovh1 = rs * unitBase1;
+      const ovh2 = rs * unitBase2;
+      const uvn1 = pn1 + ovh1;
+      const uvn2 = pn2 + ovh2;
+      const price1 = uvn1 * (1 + markupPct / 100);
+      const price2 = uvn2 * (1 + markupPct / 100);
+
+      return {
+        module: 'cv4',
+        subMode: 'A',
+        title: 'Cv. 4 – Režim A: Kalkulace úplných nákladů (Rozvrhová sazba & ÚVN)',
+        prod1,
+        prod2,
+        q1,
+        q2,
+        mat1,
+        mat2,
+        wage1,
+        wage2,
+        opn1,
+        opn2,
+        pn1,
+        pn2,
+        baseType,
+        baseLabel: baseLabels[baseType],
+        totalOverhead,
+        markupPct,
+        expected: {
+          totalBase,
+          rs,
+          ovh1,
+          ovh2,
+          uvn1,
+          uvn2,
+          price1,
+          price2,
+        },
+        checked: false,
+      };
+    }
+
+    // --- CVIČENÍ 4: Režim B (Kalkulace neúplných nákladů) ---
+    function generateCv4ModeB() {
+      const pairs = [
+        ['Tlačítkový telefon', 'Dotykový telefon'],
+        ['Stolní mixér', 'Tyčový mixér'],
+        ['Kávovar Standard', 'Kávovar Espresso'],
+        ['Aku vrtačka', 'Příklepová vrtačka'],
+      ];
+      const [prod1, prod2] = pickRandom(pairs);
+
+      const q1 = randInt(8, 22) * 1000;
+      const q2 = randInt(6, 18) * 1000;
+
+      const p1 = randInt(7, 16) * 100;
+      const p2 = randInt(10, 22) * 100;
+
+      const pn1 = Math.round((p1 * (randInt(32, 46) / 100)) / 10) * 10;
+      const pn2 = Math.round((p2 * (randInt(30, 44) / 100)) / 10) * 10;
+
+      const vr1 = randInt(4, 10) * 10;
+      const vr2 = randInt(5, 12) * 10;
+
+      const vn1 = pn1 + vr1;
+      const vn2 = pn2 + vr2;
+
+      const pu1 = p1 - vn1;
+      const pu2 = p2 - vn2;
+      const hr1 = p1 - pn1;
+      const hr2 = p2 - pn2;
+
+      const totalPu = q1 * pu1 + q2 * pu2;
+      // Set fixed costs around 55% to 78% of totalPu so profit is positive
+      const fn = Math.round((totalPu * (randInt(55, 78) / 100)) / 10000) * 10000;
+      const profit = totalPu - fn;
+
+      const rentPu1 = (pu1 / p1) * 100;
+      const rentPu2 = (pu2 / p2) * 100;
+      const betterProd = rentPu1 >= rentPu2 ? '1' : '2';
+
+      return {
+        module: 'cv4',
+        subMode: 'B',
+        title: 'Cv. 4 – Režim B: Kalkulace neúplných nákladů (PÚ vs. Hrubé rozpětí)',
+        prod1,
+        prod2,
+        q1,
+        q2,
+        p1,
+        p2,
+        pn1,
+        pn2,
+        vn1,
+        vn2,
+        fn,
+        expected: {
+          vr1,
+          vr2,
+          pu1,
+          pu2,
+          hr1,
+          hr2,
+          rentPu1,
+          rentPu2,
+          profit,
+          betterProd,
+        },
+        checked: false,
+      };
+    }
+
+    // --- CVIČENÍ 5: Režim A (Analýza bodu zvratu + graf) ---
+    function generateCv5ModeA() {
+      const unitMargin = pickRandom([200, 250, 400, 500, 800, 1200, 2000, 4400]);
+      const avc = randInt(15, 75) * 100;
+      const p = avc + unitMargin;
+
+      const qBz = randInt(25, 65) * 10; // exact integer break-even point
+      const fc = qBz * unitMargin;
+
+      const qp = Math.round((qBz * (randInt(21, 31) / 10)) / 50) * 50;
+      const qPlan = Math.round((qBz * (randInt(14, 19) / 10)) / 10) * 10;
+
+      const targetProfitUnits = randInt(15, 45) * 10;
+      const targetProfit = targetProfitUnits * unitMargin;
+      const qTargetProfit = qBz + targetProfitUnits;
+
+      const critUtil = (qBz / qp) * 100;
+      const safetyCoeff = ((qPlan - qBz) / qPlan) * 100;
+      const maxProfit = qp * unitMargin - fc;
+
+      return {
+        module: 'cv5',
+        subMode: 'A',
+        title: 'Cv. 5 – Režim A: Analýza bodu zvratu (CVP analýza)',
+        qp,
+        p,
+        fc,
+        avc,
+        qPlan,
+        targetProfit,
+        expected: {
+          qBz,
+          critUtil,
+          safetyCoeff,
+          unitMargin,
+          qTargetProfit,
+          maxProfit,
+        },
+        checked: false,
+      };
+    }
+
+    // --- CVIČENÍ 5: Režim B (Volba mezi dvěma technologiemi) ---
+    function generateCv5ModeB() {
+      const diffAvc = pickRandom([10, 15, 20, 25, 40, 50]);
+      const avc2 = randInt(10, 45);
+      const avc1 = avc2 + diffAvc;
+
+      const qBreak = randInt(8, 60) * 1000; // exact integer indifference point
+      const fc1 = randInt(15, 60) * 10000;
+      const fc2 = fc1 + qBreak * diffAvc;
+
+      const isHigher = Math.random() < 0.5;
+      const qPlanned = isHigher
+        ? qBreak + randInt(5, 25) * 1000
+        : Math.max(1000, qBreak - randInt(3, 15) * 1000);
+
+      const betterTech = qPlanned > qBreak ? '2' : qPlanned < qBreak ? '1' : 'equal';
+
+      return {
+        module: 'cv5',
+        subMode: 'B',
+        title: 'Cv. 5 – Režim B: Volba mezi dvěma výrobními technologiemi',
+        fc1,
+        avc1,
+        fc2,
+        avc2,
+        qPlanned,
+        expected: {
+          qBreak,
+          betterTech,
+          cost1AtPlan: fc1 + avc1 * qPlanned,
+          cost2AtPlan: fc2 + avc2 * qPlanned,
+        },
+        checked: false,
+      };
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & MODULE RENDERING
+    // =========================================================================
+
+    function switchModule(mod) {
+      state.activeModule = mod;
+      hideToast();
+
+      // Update active tab styling
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-[#1B365D]', 'shadow-sm');
+        btn.classList.add('text-blue-100', 'hover:bg-white/10');
+      });
+      const activeBtn = document.getElementById(`tab-${mod}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-blue-100', 'hover:bg-white/10');
+        activeBtn.classList.add('bg-white', 'text-[#1B365D]', 'shadow-sm');
+      }
+
+      if (mod === 'test') {
+        if (!state.testSession) {
+          startNewMockTest();
+        } else {
+          renderMockTest();
+        }
+      } else {
+        generateNewTask();
+      }
+    }
+
+    function switchSubMode(mod, sub) {
+      state.subMode[mod] = sub;
+      hideToast();
+      generateNewTask();
+    }
+
+    function generateNewTask() {
+      hideToast();
+      const mod = state.activeModule;
+      const sub = state.subMode[mod];
+
+      if (mod === 'cv2') {
+        if (sub === 'A') state.currentTask = generateCv2ModeA();
+        if (sub === 'B') state.currentTask = generateCv2ModeB(5);
+        if (sub === 'C') state.currentTask = generateCv2ModeC();
+      } else if (mod === 'cv3') {
+        if (sub === 'A') state.currentTask = generateCv3ModeA();
+        if (sub === 'B') state.currentTask = generateCv3ModeB();
+      } else if (mod === 'cv4') {
+        if (sub === 'A') state.currentTask = generateCv4ModeA();
+        if (sub === 'B') state.currentTask = generateCv4ModeB();
+      } else if (mod === 'cv5') {
+        if (sub === 'A') state.currentTask = generateCv5ModeA();
+        if (sub === 'B') state.currentTask = generateCv5ModeB();
+      }
+
+      renderWorkspace();
+    }
+
+    function renderSubModeHeader(mod, options) {
+      return `
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200 mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            ${options.map(opt => {
+              const active = state.subMode[mod] === opt.id;
+              return `
+                <button onclick="switchSubMode('${mod}', '${opt.id}')"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                    active
+                      ? 'bg-[#1B365D] text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }">
+                  ${opt.label}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <button onclick="generateNewTask()"
+            class="flex items-center gap-2 bg-[#2C5282] hover:bg-[#1B365D] text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition shadow-xs cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span>Nový příklad (jiná čísla)</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderWorkspace() {
+      const container = document.getElementById('app-workspace');
+      const task = state.currentTask;
+      if (!task) return;
+
+      let subNav = '';
+      if (task.module === 'cv2') {
+        subNav = renderSubModeHeader('cv2', [
+          { id: 'A', label: 'Režim A: Třídění Aktiva / Pasiva + dopočet' },
+          { id: 'B', label: 'Režim B: Rozvahové operace (+A/+P...)' },
+          { id: 'C', label: 'Režim C: Základní kapitál & Emisní ážio' },
+        ]);
+      } else if (task.module === 'cv3') {
+        subNav = renderSubModeHeader('cv3', [
+          { id: 'A', label: 'Režim A: Strojová kapacita & koeficienty' },
+          { id: 'B', label: 'Režim B: Plošná kapacita montáže' },
+        ]);
+      } else if (task.module === 'cv4') {
+        subNav = renderSubModeHeader('cv4', [
+          { id: 'A', label: 'Režim A: Úplná kalkulace (RS, ÚVN, Cena)' },
+          { id: 'B', label: 'Režim B: Neúplná kalkulace (PÚ vs. Hrubé rozpětí)' },
+        ]);
+      } else if (task.module === 'cv5') {
+        subNav = renderSubModeHeader('cv5', [
+          { id: 'A', label: 'Režim A: Analýza bodu zvratu + živý graf' },
+          { id: 'B', label: 'Režim B: Volba mezi dvěma technologiemi' },
+        ]);
+      }
+
+      container.innerHTML = subNav + renderTaskCard(task, 'single');
+
+      if (task.module === 'cv5' && task.subMode === 'A') {
+        drawBreakEvenChart('bz-canvas-single', task);
+      }
+    }
+
+    // =========================================================================
+    // 4. TASK CARD RENDERERS (SHARED BETWEEN SINGLE PRACTICE & MOCK TEST)
+    // =========================================================================
+
+    function renderTaskCard(task, prefix) {
+      if (task.module === 'cv2' && task.subMode === 'A') return renderCv2A(task, prefix);
+      if (task.module === 'cv2' && task.subMode === 'B') return renderCv2B(task, prefix);
+      if (task.module === 'cv2' && task.subMode === 'C') return renderCv2C(task, prefix);
+      if (task.module === 'cv3' && task.subMode === 'A') return renderCv3A(task, prefix);
+      if (task.module === 'cv3' && task.subMode === 'B') return renderCv3B(task, prefix);
+      if (task.module === 'cv4' && task.subMode === 'A') return renderCv4A(task, prefix);
+      if (task.module === 'cv4' && task.subMode === 'B') return renderCv4B(task, prefix);
+      if (task.module === 'cv5' && task.subMode === 'A') return renderCv5A(task, prefix);
+      if (task.module === 'cv5' && task.subMode === 'B') return renderCv5B(task, prefix);
+      return '';
+    }
+
+    function getTaskRef(prefix) {
+      if (prefix === 'single') return state.currentTask;
+      const idx = Number(prefix.split('-')[1]);
+      return state.testSession.tasks[idx];
+    }
+
+    function actionFooter(prefix, hintText) {
+      if (prefix !== 'single') return '';
+      return `
+        <div class="mt-6 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button onclick="toggleHint('${prefix}')" class="text-xs sm:text-sm font-semibold text-[#2C5282] hover:text-[#1B365D] flex items-center gap-1.5 cursor-pointer">
+            <span>💡 Zobrazit / skrýt nápovědu</span>
+          </button>
+          <div class="flex items-center gap-3">
+            <button onclick="checkSingleTask()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition shadow-sm cursor-pointer">
+              ✓ Zkontrolovat odpovědi
+            </button>
+          </div>
+        </div>
+        <div id="hint-${prefix}" class="hidden mt-4 p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950">
+          <strong>Nápověda k postupu:</strong> ${hintText}
+        </div>
+        <div id="feedback-${prefix}" class="mt-4"></div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // RENDER: CV. 2 - REŽIM A (Třídění A/P + dopočet bilanční rovnice)
+    // -------------------------------------------------------------------------
+    function setItemSide(prefix, itemIdx, side) {
+      const task = getTaskRef(prefix);
+      if (task.checked) return;
+      task.items[itemIdx].userSide = side;
+      if (prefix === 'single') {
+        renderWorkspace();
+      } else {
+        renderMockTest();
+      }
+    }
+
+    function renderCv2A(task, prefix) {
+      // Calculate live running totals based on user's classification
+      let runningA = 0;
+      let runningP = 0;
+      task.items.forEach(it => {
+        if (it.isHidden) return;
+        if (it.userSide === 'A') runningA += it.amount;
+        if (it.userSide === 'P') runningP += it.amount;
+      });
+
+      const rowsHtml = task.items.map((it, idx) => {
+        const isA = it.userSide === 'A';
+        const isP = it.userSide === 'P';
+        let rowBg = 'bg-white';
+        let statusNote = '';
+
+        if (task.checked) {
+          const sideOk = it.userSide === it.side;
+          rowBg = sideOk ? 'bg-emerald-50/70' : 'bg-red-50/80';
+          statusNote = sideOk
+            ? `<div class="text-[11px] text-emerald-700 font-medium mt-0.5">✓ Správně (${it.group})</div>`
+            : `<div class="text-[11px] text-red-700 font-semibold mt-0.5">✕ Patří do ${it.side === 'A' ? 'AKTIV' : 'PASIV'} (${it.group}): ${it.reason}</div>`;
+        }
+
+        const amountCell = it.isHidden
+          ? `<div class="flex items-center justify-end gap-1.5">
+               <input type="number" id="${prefix}-hidden-val" value="${it.userAmount || ''}"
+                 oninput="getTaskRef('${prefix}').items[${idx}].userAmount = this.value"
+                 placeholder="?"
+                 class="w-28 text-right font-bold px-2.5 py-1.5 rounded-lg border-2 border-amber-400 bg-amber-50/60 focus:outline-none focus:border-[#1B365D] text-sm" />
+               <span class="text-xs text-slate-500">tis. Kč</span>
+             </div>`
+          : `<span class="font-semibold text-slate-800">${fmtNum(it.amount)} tis. Kč</span>`;
+
+        return `
+          <tr class="${rowBg} border-b border-slate-100 transition">
+            <td class="py-2.5 px-3">
+              <div class="font-medium text-slate-900 text-xs sm:text-sm">
+                ${it.name}
+                ${it.isHidden ? '<span class="ml-1.5 inline-block px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800">DOPOČÍTAT</span>' : ''}
+              </div>
+              ${statusNote}
+            </td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap text-xs sm:text-sm">
+              ${amountCell}
+            </td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+                <button type="button" onclick="setItemSide('${prefix}', ${idx}, 'A')"
+                  class="px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    isA ? 'bg-[#1B365D] text-white shadow-xs' : 'text-slate-600 hover:bg-white'
+                  }">
+                  Aktiva
+                </button>
+                <button type="button" onclick="setItemSide('${prefix}', ${idx}, 'P')"
+                  class="px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    isP ? 'bg-[#2C5282] text-white shadow-xs' : 'text-slate-600 hover:bg-white'
+                  }">
+                  Pasiva
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#1B365D] mb-1">Cvičení 2 • Rozvaha</span>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">${task.title}</h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                Rozřaďte všechny účetní položky na <strong>Aktiva</strong> a <strong>Pasiva</strong> a dopočítejte chybějící částku u položky <strong>${task.hiddenItem.name}</strong> tak, aby platila bilanční rovnice (<code class="bg-slate-100 px-1 rounded">Aktiva = Pasiva</code>).
+              </p>
+            </div>
+          </div>
+
+          <!-- Live Balance Bar -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm">
+            <div class="flex items-center justify-between sm:justify-start sm:gap-3">
+              <span class="text-slate-500">Průběžná Aktiva (známá):</span>
+              <span class="font-bold text-[#1B365D]">${fmtNum(runningA)} tis. Kč</span>
+            </div>
+            <div class="flex items-center justify-between sm:justify-start sm:gap-3">
+              <span class="text-slate-500">Průběžná Pasiva (známá):</span>
+              <span class="font-bold text-[#2C5282]">${fmtNum(runningP)} tis. Kč</span>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end sm:gap-2">
+              <span class="text-slate-500">Aktuální rozdíl |A − P|:</span>
+              <span class="font-bold text-amber-700">${fmtNum(Math.abs(runningA - runningP))} tis. Kč</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                  <th class="py-2.5 px-3">Účetní položka</th>
+                  <th class="py-2.5 px-3 text-right">Částka (tis. Kč)</th>
+                  <th class="py-2.5 px-3 text-center">Zařazení v rozvaze</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+
+          ${actionFooter(prefix, 'Nejprve zařaďte všechny položky: majetek, zásoby, pohledávky a peníze jsou <strong>Aktiva</strong>; vlastní kapitál, fondy, zisk, rezervy, úvěry a závazky jsou <strong>Pasiva</strong>. Poté sečtěte úplnou stranu rozvahy a odečtěte od ní známé položky druhé strany.')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // RENDER: CV. 2 - REŽIM B (Rozvahové operace)
+    // -------------------------------------------------------------------------
+    function renderCv2B(task, prefix) {
+      const opRows = task.operations.map((op, idx) => {
+        let feedbackLine = '';
+        if (task.checked) {
+          const isOk = op.userType === op.type;
+          feedbackLine = isOk
+            ? `<div class="mt-2 text-xs text-emerald-700 font-medium bg-emerald-50 p-2 rounded-lg border border-emerald-200">✓ Správně (<strong>${op.type}</strong>): ${op.detail} — ${op.why}</div>`
+            : `<div class="mt-2 text-xs text-red-700 font-medium bg-red-50 p-2 rounded-lg border border-red-200">✕ Chyba (zvoleno ${op.userType || 'nic'}, správně <strong>${op.type}</strong>): ${op.detail} — ${op.why}</div>`;
+        }
+
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="text-xs sm:text-sm font-medium text-slate-800">
+                <span class="font-bold text-[#1B365D] mr-1">${idx + 1}.</span> ${op.text}
+              </div>
+              <select id="${prefix}-op-${idx}"
+                onchange="getTaskRef('${prefix}').operations[${idx}].userType = this.value"
+                class="sm:w-56 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#1B365D]">
+                <option value="" ${op.userType === '' ? 'selected' : ''}>-- Vyberte typ změny --</option>
+                <option value="+A/+P" ${op.userType === '+A/+P' ? 'selected' : ''}>+A / +P (Přírůstek A i P)</option>
+                <option value="-A/-P" ${op.userType === '-A/-P' ? 'selected' : ''}>−A / −P (Úbytek A i P)</option>
+                <option value="+A/-A" ${op.userType === '+A/-A' ? 'selected' : ''}>+A / −A (Přesun v aktivech)</option>
+                <option value="+P/-P" ${op.userType === '+P/-P' ? 'selected' : ''}>+P / −P (Přesun v pasivech)</option>
+              </select>
+            </div>
+            ${feedbackLine}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#1B365D] mb-1">Cvičení 2 • Rozvahové pohyby</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">${task.title}</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 mb-4">
+            Určete u každého hospodářského případu, jak ovlivní celkovou rozvahu podniku. Pamatujte na hranici <strong>80 000 Kč</strong> pro dlouhodobý hmotný majetek (s výjimkou pozemků).
+          </p>
+
+          <div class="space-y-3">
+            ${opRows}
+          </div>
+
+          ${actionFooter(prefix, 'Ptejte se vždy: 1) Přibyly nebo ubyly peníze/majetek/pohledávky (Aktiva)? 2) Vznikl nebo zanikl dluh či vlastní zdroj (Pasiva)? Pokud se mění jen dvě položky na stejné straně, jde o +A/−A nebo +P/−P.')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // RENDER: CV. 2 - REŽIM C (Základní kapitál a Emisní ážio)
+    // -------------------------------------------------------------------------
+    function renderCv2C(task, prefix) {
+      return `
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#1B365D] mb-1">Cvičení 2 • Vlastní kapitál</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">${task.title}</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 mb-4">
+            Akciová společnost emitovala <strong>${fmtNum(task.shares)} ks</strong> kmenových akcií. Nominální (jmenovitá) hodnota jedné akcie činí <strong>${fmtNum(task.nominal)} Kč</strong>, emisní kurs (emisní cena) při úpisu byl stanoven na <strong>${fmtNum(task.issuePrice)} Kč/ks</strong> a aktuální tržní cena na burze činí <strong>${fmtNum(task.marketPrice)} Kč/ks</strong>.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">1. Základní kapitál podniku (Kč)</label>
+              <input type="number" id="${prefix}-zk" placeholder="Zadejte částku v Kč"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">2. Emisní ážio (Kč)</label>
+              <input type="number" id="${prefix}-agio" placeholder="Zadejte částku v Kč"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+          </div>
+
+          ${actionFooter(prefix, 'Základní kapitál = počet akcií × nominální hodnota. Emisní ážio = počet akcií × (emisní cena − nominální hodnota). Tržní cenu na burze vůbec nepoužívejte!')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // RENDER: CV. 3 - REŽIM A (Strojová kapacita a koeficienty)
+    // -------------------------------------------------------------------------
+    function renderCv3A(task, prefix) {
+      return `
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#1B365D] mb-1">Cvičení 3 • Výrobní kapacita</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">${task.title}</h2>
+          <div class="mt-2 mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 space-y-1.5">
+            <p>Výrobek A je obráběn na jednom stroji X v <strong>${task.shifts}směnném provozu</strong>, <strong>${task.days} pracovních dnů</strong> v roce, délka jedné směny je <strong>${task.shiftHours} hodin</strong>. Plánované časové ztráty na údržbu a opravy činí <strong>${task.lossPct} %</strong> nominálního fondu.</p>
+            <p>Kapacitní norma pracnosti činí <strong>${task.tkMin} min/ks</strong>. Podnik na příští rok plánuje vyrobit <strong>${fmtNum(task.qPlan)} ks</strong> výrobku A při podnikové (skutečné) normě pracnosti <strong>${task.tPlanMin} min/ks</strong>.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">a) Využitelný časový fond T<sub>v</sub> (hod/rok)</label>
+              <input type="number" step="any" id="${prefix}-tv" placeholder="např. 3952"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">b) Roční výrobní kapacita Q<sub>p</sub> (ks/rok)</label>
+              <input type="number" step="any" id="${prefix}-qp" placeholder="ks za rok"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">c) Koeficient plánovaného využití k<sub>p</sub> (%)</label>
+              <input type="number" step="any" id="${prefix}-kp" placeholder="v %"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">d) Koeficient intenzivního využití k<sub>int</sub> (%)</label>
+              <input type="number" step="any" id="${prefix}-kint" placeholder="v %"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">e) Koeficient extenzivního využití k<sub>ext</sub> (%)</label>
+              <input type="number" step="any" id="${prefix}-kext" placeholder="v %"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+              <label class="block text-xs font-bold text-amber-950 mb-1">f) Min. počet strojů pro ${fmtNum(task.qTarget)} ks/rok</label>
+              <input type="number" id="${prefix}-machines" placeholder="celé číslo"
+                class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+          </div>
+
+          ${actionFooter(prefix, '1) Převeďte T<sub>v</sub> na minuty (× 60) a vydělte kapacitní normou t<sub>k</sub> (${task.tkMin} min/ks) → získáte Q<sub>p</sub>. 2) k<sub>int</sub> = t<sub>k</sub> / t<sub>plán</sub>. 3) Potřebný počet strojů pro ${fmtNum(task.qTarget)} ks zaokrouhlete vždy NAHORU!')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // RENDER: CV. 3 - REŽIM B (Plošná kapacita montážního provozu)
+    // -------------------------------------------------------------------------
+    function renderCv3B(task, prefix) {
+      return `
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#1B365D] mb-1">Cvičení 3 • Plošná kapacita</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">${task.title}</h2>
+          <div class="mt-2 mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 space-y-1.5">
+            <p>Montážní provoz funguje <strong>${task.days} pracovních dnů</strong> za rok po <strong>${task.shifts} směnách</strong> (1 směna = <strong>${task.shiftHours} hod</strong>, bez ztrát). Celková plocha haly je <strong>${fmtNum(task.totalArea)} m²</strong>, z toho pomocná plocha (na které se nevyrábí) tvoří <strong>${task.auxPct} %</strong>.</p>
+            <p>Rozměry jednoho výrobku jsou <strong>${task.lengthM} m × ${task.widthM} m</strong> a celková plocha potřebná k montáži 1 ks včetně pracovní zóny činí <strong>${task.zonePct} %</strong> plochy výrobku. Kapacitní norma průběžného času montáže je <strong>${task.cycleDays} pracovních dnů</strong> (v obou směnách).</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">a) Výrobní plocha provozu (m²)</label>
+              <input type="number" step="any" id="${prefix}-area" placeholder="m²"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">b) Počet výrobků montovaných současně (ks)</label>
+              <input type="number" id="${prefix}-conc" placeholder="celý počet kusů (dolů)"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">c) Roční kapacita na základě úvahy (celé cykly, ks)</label>
+              <input type="number" id="${prefix}-qreas" placeholder="místa × celé cykly"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">d) Roční kapacita dle vzorce (ks/rok)</label>
+              <input type="number" step="any" id="${prefix}-qform" placeholder="místa × (Tv / t_k)"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+          </div>
+
+          ${actionFooter(prefix, 'Výrobní plocha = celková plocha × (1 − podíl pomocné plochy). Plocha na 1 ks = délka × šířka × (${task.zonePct}/100). Počet míst současně zaokrouhlujeme vždy DOLŮ!')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // RENDER: CV. 4 - REŽIM A (Úplná kalkulace nákladů)
+    // -------------------------------------------------------------------------
+    function renderCv4A(task, prefix) {
+      return `
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#1B365D] mb-1">Cvičení 4 • Úplné kalkulace</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">${task.title}</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 mb-4">
+            Podnik vyrábí dva produkty. Celkové režijní (nepřímé) náklady podniku za období činí <strong>${fmtNum(task.totalOverhead)} Kč</strong>. Rozvrhovou základnou pro rozpočítání režie je <strong>${task.baseLabel}</strong>. Minimální zisková přirážka k úplným vlastním nákladům činí <strong>${task.markupPct} %</strong>.
+          </p>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200 mb-5">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2.5 px-3">Položka</th>
+                  <th class="py-2.5 px-3 text-right">${task.prod1}</th>
+                  <th class="py-2.5 px-3 text-right">${task.prod2}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="py-2 px-3 font-medium">Objem výroby (ks)</td>
+                  <td class="py-2 px-3 text-right font-bold">${fmtNum(task.q1)} ks</td>
+                  <td class="py-2 px-3 text-right font-bold">${fmtNum(task.q2)} ks</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3">Přímý materiál (Kč/ks)</td>
+                  <td class="py-2 px-3 text-right">${fmtNum(task.mat1)} Kč</td>
+                  <td class="py-2 px-3 text-right">${fmtNum(task.mat2)} Kč</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3">Přímé mzdy (Kč/ks)</td>
+                  <td class="py-2 px-3 text-right">${fmtNum(task.wage1)} Kč</td>
+                  <td class="py-2 px-3 text-right">${fmtNum(task.wage2)} Kč</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3">Ostatní přímé náklady (Kč/ks)</td>
+                  <td class="py-2 px-3 text-right">${fmtNum(task.opn1)} Kč</td>
+                  <td class="py-2 px-3 text-right">${fmtNum(task.opn2)} Kč</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">1. Rozvrhová sazba RS (Kč/Kč)</label>
+              <input type="number" step="any" id="${prefix}-rs" placeholder="např. 0.4521"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">2. ÚVN – ${task.prod1} (Kč/ks)</label>
+              <input type="number" step="any" id="${prefix}-uvn1" placeholder="Kč/ks"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">3. Prodejní cena – ${task.prod1} (Kč/ks)</label>
+              <input type="number" step="any" id="${prefix}-price1" placeholder="ÚVN + ${task.markupPct} %"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">4. ÚVN – ${task.prod2} (Kč/ks)</label>
+              <input type="number" step="any" id="${prefix}-uvn2" placeholder="Kč/ks"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">5. Prodejní cena – ${task.prod2} (Kč/ks)</label>
+              <input type="number" step="any" id="${prefix}-price2" placeholder="ÚVN + ${task.markupPct} %"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+          </div>
+
+          ${actionFooter(prefix, 'Spočítejte celkovou rozvrhovou základnu za oba výrobky dohromady (nezapomeňte vynásobit počtem kusů!). RS = ${fmtNum(task.totalOverhead)} / celková základna. Režie na 1 ks = RS × základna na 1 ks.')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // RENDER: CV. 4 - REŽIM B (Neúplná kalkulace nákladů)
+    // -------------------------------------------------------------------------
+    function renderCv4B(task, prefix) {
+      return `
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#1B365D] mb-1">Cvičení 4 • Neúplné kalkulace</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">${task.title}</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 mb-4">
+            Podnik vyrábí dva druhy výrobků. Roční fixní náklady celého podniku činí <strong>${fmtNum(task.fn)} Kč/rok</strong>.
+          </p>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200 mb-5">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2.5 px-3">Položka</th>
+                  <th class="py-2.5 px-3 text-right">${task.prod1}</th>
+                  <th class="py-2.5 px-3 text-right">${task.prod2}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="py-2 px-3 font-medium">Objem výroby (ks/rok)</td>
+                  <td class="py-2 px-3 text-right font-bold">${fmtNum(task.q1)} ks</td>
+                  <td class="py-2 px-3 text-right font-bold">${fmtNum(task.q2)} ks</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3">Prodejní cena (Kč/ks)</td>
+                  <td class="py-2 px-3 text-right">${fmtNum(task.p1)} Kč</td>
+                  <td class="py-2 px-3 text-right">${fmtNum(task.p2)} Kč</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3">Přímé náklady (Kč/ks)</td>
+                  <td class="py-2 px-3 text-right">${fmtNum(task.pn1)} Kč</td>
+                  <td class="py-2 px-3 text-right">${fmtNum(task.pn2)} Kč</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3">Variabilní náklady (Kč/ks)</td>
+                  <td class="py-2 px-3 text-right">${fmtNum(task.vn1)} Kč</td>
+                  <td class="py-2 px-3 text-right">${fmtNum(task.vn2)} Kč</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">1. Variabilní režie – ${task.prod1} (Kč/ks)</label>
+              <input type="number" step="any" id="${prefix}-vr1" placeholder="VN − PN"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">2. Příspěvek na úhradu PÚ – ${task.prod1} (Kč/ks)</label>
+              <input type="number" step="any" id="${prefix}-pu1" placeholder="Cena − VN"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">3. Hrubé rozpětí HR – ${task.prod1} (Kč/ks)</label>
+              <input type="number" step="any" id="${prefix}-hr1" placeholder="Cena − PN"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">4. Rentabilita (PÚ/Cena) – ${task.prod1} (%)</label>
+              <input type="number" step="any" id="${prefix}-rent1" placeholder="v %"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">5. Rentabilita (PÚ/Cena) – ${task.prod2} (%)</label>
+              <input type="number" step="any" id="${prefix}-rent2" placeholder="v %"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">6. Celkový zisk podniku (Kč/rok)</label>
+              <input type="number" step="any" id="${prefix}-profit" placeholder="Celkový PÚ − FN"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 sm:col-span-2 lg:col-span-3">
+              <label class="block text-xs font-bold text-amber-950 mb-1">7. Který výrobek je pro podnik výhodnější (na bázi rentability z PÚ)?</label>
+              <select id="${prefix}-better" class="w-full sm:w-80 px-3 py-2 rounded-xl border border-amber-300 bg-white font-semibold text-sm">
+                <option value="">-- Vyberte výrobek --</option>
+                <option value="1">${task.prod1}</option>
+                <option value="2">${task.prod2}</option>
+              </select>
+            </div>
+          </div>
+
+          ${actionFooter(prefix, 'PÚ = Cena − Variabilní náklady; HR = Cena − Přímé náklady. Celkový zisk podniku = (q<sub>1</sub> · PÚ<sub>1</sub> + q<sub>2</sub> · PÚ<sub>2</sub>) − Fixní náklady.')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // RENDER: CV. 5 - REŽIM A (Bod zvratu + dynamický graf)
+    // -------------------------------------------------------------------------
+    function renderCv5A(task, prefix) {
+      return `
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#1B365D] mb-1">Cvičení 5 • Bod zvratu</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">${task.title}</h2>
+          <div class="mt-2 mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 space-y-1.5">
+            <p>Čtvrtletní výrobní kapacita podniku je <strong>${fmtNum(task.qp)} ks</strong>. Průměrná prodejní cena 1 ks činí <strong>${fmtNum(task.p)} Kč</strong>, fixní náklady za období jsou <strong>${fmtNum(task.fc)} Kč</strong> a průměrné variabilní náklady jsou <strong>${fmtNum(task.avc)} Kč/ks</strong>.</p>
+            <p>Podnik aktuálně plánuje výrobu ve výši <strong>${fmtNum(task.qPlan)} ks</strong> a vedení by rádo dosáhlo minimálního čtvrtletního zisku <strong>${fmtNum(task.targetProfit)} Kč</strong>.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <label class="block text-xs font-bold text-slate-700 mb-1">a) Objem bodu zvratu q<sub>BZ</sub> (ks)</label>
+                <input type="number" step="any" id="${prefix}-qbz" placeholder="FC / (p − AVC)"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <label class="block text-xs font-bold text-slate-700 mb-1">b) Kritické využití kapacity (%)</label>
+                <input type="number" step="any" id="${prefix}-crit" placeholder="(q_BZ / Q_p) × 100"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <label class="block text-xs font-bold text-slate-700 mb-1">c) Koeficient bezpečnosti k<sub>B</sub> při ${fmtNum(task.qPlan)} ks (%)</label>
+                <input type="number" step="any" id="${prefix}-kb" placeholder="((q − q_BZ)/q) × 100"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <label class="block text-xs font-bold text-slate-700 mb-1">d) Objem pro zisk ${fmtNum(task.targetProfit)} Kč (ks)</label>
+                <input type="number" step="any" id="${prefix}-qz" placeholder="(FC + Z) / (p − AVC)"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">e) Nejvyšší možný zisk při plné kapacitě ${fmtNum(task.qp)} ks (Kč)</label>
+                <input type="number" step="any" id="${prefix}-maxz" placeholder="Q_p × (p − AVC) − FC"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+              </div>
+            </div>
+
+            <!-- Live Canvas Chart -->
+            <div class="lg:col-span-6 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div class="text-xs font-bold text-[#1B365D] mb-2 flex items-center justify-between">
+                <span>Grafické znázornění tržeb T(q) a nákladů C(q)</span>
+                <span class="text-[11px] font-normal text-slate-500">Průsečík = Bod zvratu</span>
+              </div>
+              <div class="w-full h-64 relative">
+                <canvas id="bz-canvas-${prefix}" class="w-full h-full block rounded-lg bg-white border border-slate-200"></canvas>
+              </div>
+            </div>
+          </div>
+
+          ${actionFooter(prefix, 'Příspěvek na úhradu na 1 ks = ${fmtNum(task.p)} − ${fmtNum(task.avc)} = ${fmtNum(task.expected.unitMargin)} Kč/ks. Tímto číslem dělíte fixní náklady FC (pro bod zvratu) nebo součet FC + Z (pro cílový zisk).')}
+        </div>
+      `;
+    }
+
+    function drawBreakEvenChart(canvasId, task) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const pad = { top: 22, right: 20, bottom: 32, left: 52 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const maxQ = task.qp;
+      const maxY = task.p * maxQ * 1.08;
+
+      const xOf = q => pad.left + (q / maxQ) * plotW;
+      const yOf = val => pad.top + plotH - (val / maxY) * plotH;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Grid lines
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (plotH / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(W - pad.right, y);
+        ctx.stroke();
+      }
+
+      // Shaded Loss & Profit areas
+      const x0 = xOf(0);
+      const xBz = xOf(task.expected.qBz);
+      const xMax = xOf(maxQ);
+
+      // Loss triangle
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.10)';
+      ctx.beginPath();
+      ctx.moveTo(x0, yOf(0));
+      ctx.lineTo(x0, yOf(task.fc));
+      ctx.lineTo(xBz, yOf(task.p * task.expected.qBz));
+      ctx.closePath();
+      ctx.fill();
+
+      // Profit triangle
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+      ctx.beginPath();
+      ctx.moveTo(xBz, yOf(task.p * task.expected.qBz));
+      ctx.lineTo(xMax, yOf(task.p * maxQ));
+      ctx.lineTo(xMax, yOf(task.fc + task.avc * maxQ));
+      ctx.closePath();
+      ctx.fill();
+
+      // Fixed Costs line (dashed amber)
+      ctx.strokeStyle = '#D97706';
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(x0, yOf(task.fc));
+      ctx.lineTo(xMax, yOf(task.fc));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Total Costs line C(q) (navy)
+      ctx.strokeStyle = '#1B365D';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(x0, yOf(task.fc));
+      ctx.lineTo(xMax, yOf(task.fc + task.avc * maxQ));
+      ctx.stroke();
+
+      // Revenue line T(q) (emerald)
+      ctx.strokeStyle = '#10B981';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(x0, yOf(0));
+      ctx.lineTo(xMax, yOf(task.p * maxQ));
+      ctx.stroke();
+
+      // Break-even point marker (only highlighted after check, or subtle dot before)
+      const yBz = yOf(task.p * task.expected.qBz);
+      ctx.fillStyle = task.checked ? '#EF4444' : '#64748B';
+      ctx.beginPath();
+      ctx.arc(xBz, yBz, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (task.checked) {
+        ctx.strokeStyle = '#EF4444';
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(xBz, yBz);
+        ctx.lineTo(xBz, pad.top + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#B91C1C';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.fillText(`BZ: ${fmtNum(task.expected.qBz)} ks`, Math.min(xBz + 6, W - 85), yBz - 6);
+      }
+
+      // Axes labels
+      ctx.fillStyle = '#475569';
+      ctx.font = '10px Inter, sans-serif';
+      ctx.fillText('0', pad.left - 12, pad.top + plotH + 14);
+      ctx.fillText(`${fmtNum(maxQ)} ks`, xMax - 36, pad.top + plotH + 14);
+      ctx.fillText(`${(maxY / 1000000).toFixed(1)} mil.`, 4, pad.top + 8);
+      ctx.fillText(`FC`, 22, yOf(task.fc) + 3);
+
+      // Legend
+      ctx.fillStyle = '#10B981';
+      ctx.fillRect(pad.left + 8, 6, 12, 3);
+      ctx.fillStyle = '#0F172A';
+      ctx.fillText('T(q) Tržby', pad.left + 24, 11);
+
+      ctx.fillStyle = '#1B365D';
+      ctx.fillRect(pad.left + 85, 6, 12, 3);
+      ctx.fillStyle = '#0F172A';
+      ctx.fillText('C(q) Náklady', pad.left + 101, 11);
+    }
+
+    // -------------------------------------------------------------------------
+    // RENDER: CV. 5 - REŽIM B (Volba mezi dvěma technologiemi)
+    // -------------------------------------------------------------------------
+    function renderCv5B(task, prefix) {
+      return `
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#1B365D] mb-1">Cvičení 5 • Nákladové funkce</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">${task.title}</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 mb-4">
+            Podnik zvažuje dvě výrobní technologie se zadanými ročními nákladovými funkcemi (kde <em>q</em> je roční objem produkce v kusech):
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-sm font-bold text-[#1B365D]">
+              Varianta 1: C<sub>1</sub> = ${fmtNum(task.fc1)} + ${fmtNum(task.avc1)} · q
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-sm font-bold text-[#2C5282]">
+              Varianta 2: C<sub>2</sub> = ${fmtNum(task.fc2)} + ${fmtNum(task.avc2)} · q
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">1. Bod lhostejnosti (zlomu) q* (ks/rok)</label>
+              <input type="number" step="any" id="${prefix}-qbreak" placeholder="Objem q, kdy C1 = C2"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm focus:outline-none focus:border-[#1B365D]" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">2. Která technologie má nižší náklady při plánu ${fmtNum(task.qPlanned)} ks/rok?</label>
+              <select id="${prefix}-tech" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm">
+                <option value="">-- Vyberte variantu --</option>
+                <option value="1">Varianta 1 (nižší fixní náklady)</option>
+                <option value="2">Varianta 2 (nižší variabilní náklady)</option>
+              </select>
+            </div>
+          </div>
+
+          ${actionFooter(prefix, 'Položte do rovnosti C<sub>1</sub> = C<sub>2</sub>: ${fmtNum(task.fc1)} + ${task.avc1}·q = ${fmtNum(task.fc2)} + ${task.avc2}·q. Pro menší objem než q* je levnější varianta s nižšími fixními náklady (Varianta 1), pro větší objem než q* je levnější varianta s nižšími variabilními náklady (Varianta 2).')}
+        </div>
+      `;
+    }
+
+    function toggleHint(prefix) {
+      const el = document.getElementById(`hint-${prefix}`);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 5. EVALUATION ENGINE & DETAILED STEP-BY-STEP EXPLANATIONS
+    // =========================================================================
+
+    function evaluateTask(task, prefix) {
+      task.checked = true;
+
+      if (task.module === 'cv2' && task.subMode === 'A') {
+        const userHidden = parseUserNumber(document.getElementById(`${prefix}-hidden-val`)?.value);
+        let allSidesCorrect = true;
+        task.items.forEach(it => {
+          if (it.userSide !== it.side) allSidesCorrect = false;
+        });
+        const hiddenCorrect = isApproxEqual(userHidden, task.hiddenItem.amount, 0.001, 0.5);
+        const passed = allSidesCorrect && hiddenCorrect;
+
+        const explanation = `
+          <div class="p-4 rounded-xl border ${passed ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-red-50 border-red-300 text-red-950'} text-xs sm:text-sm space-y-1.5">
+            <div class="font-bold text-base">${passed ? '🎉 Výborně! Rozvaha sedí do posledního haléře.' : '⚠️ V rozvaze nebo dopočtu jsou chyby (viz barevné označení v tabulce).'}</div>
+            <p>• <strong>Bilanční suma (Aktiva celkem = Pasiva celkem):</strong> ${fmtNum(task.totalBalance)} tis. Kč.</p>
+            <p>• <strong>Chybějící položka (${task.hiddenItem.name}):</strong> patří do <strong>${task.hiddenItem.side === 'A' ? 'Aktiv' : 'Pasiv'}</strong> a její správná výše je <strong>${fmtNum(task.hiddenItem.amount)} tis. Kč</strong> (zadáno: ${isNaN(userHidden) ? 'prázdné' : fmtNum(userHidden) + ' tis. Kč'}).</p>
+          </div>
+        `;
+        return { passed, explanation };
+      }
+
+      if (task.module === 'cv2' && task.subMode === 'B') {
+        let correctCount = 0;
+        task.operations.forEach(op => {
+          if (op.userType === op.type) correctCount++;
+        });
+        const passed = correctCount === task.operations.length;
+        const explanation = `
+          <div class="p-4 rounded-xl border ${passed ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-red-50 border-red-300 text-red-950'} text-xs sm:text-sm">
+            <strong>${passed ? '🎉 Skvěle! Všech 5 rozvahových operací je správně.' : `Správně určeno: ${correctCount} z ${task.operations.length} operací.`}</strong> Detailní zdůvodnění vidíte přímo pod jednotlivými řádky.
+          </div>
+        `;
+        return { passed, explanation };
+      }
+
+      if (task.module === 'cv2' && task.subMode === 'C') {
+        const uZk = parseUserNumber(document.getElementById(`${prefix}-zk`)?.value);
+        const uAgio = parseUserNumber(document.getElementById(`${prefix}-agio`)?.value);
+        const okZk = isApproxEqual(uZk, task.expected.zk, 0.001, 1);
+        const okAgio = isApproxEqual(uAgio, task.expected.agio, 0.001, 1);
+        const passed = okZk && okAgio;
+
+        const explanation = `
+          <div class="p-4 rounded-xl border ${passed ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-red-50 border-red-300 text-red-950'} text-xs sm:text-sm space-y-1.5">
+            <div class="font-bold text-base">${passed ? '🎉 Správně! Nenechal ses nachytat tržní cenou.' : '⚠️ Zkontroluj si postup výpočtu:'}</div>
+            <p>${okZk ? '✓' : '✕'} <strong>Základní kapitál:</strong> ${fmtNum(task.shares)} ks × ${fmtNum(task.nominal)} Kč = <strong>${fmtNum(task.expected.zk)} Kč</strong>.</p>
+            <p>${okAgio ? '✓' : '✕'} <strong>Emisní ážio:</strong> ${fmtNum(task.shares)} ks × (${fmtNum(task.issuePrice)} − ${fmtNum(task.nominal)}) Kč = <strong>${fmtNum(task.expected.agio)} Kč</strong>.</p>
+            <p class="text-slate-600"><em>Poznámka:</em> Tržní cena (${fmtNum(task.marketPrice)} Kč/ks) se na burze tvoří mezi investory a do účetnictví podniku nevstupuje.</p>
+          </div>
+        `;
+        return { passed, explanation };
+      }
+
+      if (task.module === 'cv3' && task.subMode === 'A') {
+        const uTv = parseUserNumber(document.getElementById(`${prefix}-tv`)?.value);
+        const uQp = parseUserNumber(document.getElementById(`${prefix}-qp`)?.value);
+        const uKp = parseUserNumber(document.getElementById(`${prefix}-kp`)?.value);
+        const uKint = parseUserNumber(document.getElementById(`${prefix}-kint`)?.value);
+        const uKext = parseUserNumber(document.getElementById(`${prefix}-kext`)?.value);
+        const uMach = parseUserNumber(document.getElementById(`${prefix}-machines`)?.value);
+
+        const c1 = isApproxEqual(uTv, task.expected.tv, 0.002, 1);
+        const c2 = isApproxEqual(uQp, task.expected.qp, 0.002, 2);
+        const c3 = isApproxEqual(uKp, task.expected.kp, 0.005, 0.25);
+        const c4 = isApproxEqual(uKint, task.expected.kint, 0.005, 0.25);
+        const c5 = isApproxEqual(uKext, task.expected.kext, 0.005, 0.25);
+        const c6 = uMach === task.expected.minMachines;
+        const passed = c1 && c2 && c3 && c4 && c5 && c6;
+
+        const explanation = `
+          <div class="p-4 rounded-xl border ${passed ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-red-50 border-red-300 text-red-950'} text-xs sm:text-sm space-y-1.5">
+            <div class="font-bold text-base">${passed ? '🎉 Perfektní! Všechny ukazatele výrobní kapacity jsou správně.' : '⚠️ Rozbor výpočtu krok za krokem:'}</div>
+            <p>${c1 ? '✓' : '✕'} <strong>a) Využitelný časový fond T<sub>v</sub>:</strong> ${task.days} × ${task.shifts} × ${task.shiftHours} × (1 − ${task.lossPct / 100}) = <strong>${fmtNum(task.expected.tv)} hod/rok</strong> (= ${fmtNum(task.expected.tv * 60)} min).</p>
+            <p>${c2 ? '✓' : '✕'} <strong>b) Roční výrobní kapacita Q<sub>p</sub>:</strong> ${fmtNum(task.expected.tv * 60)} min / ${task.tkMin} min/ks = <strong>${fmtNum(task.expected.qp)} ks/rok</strong>.</p>
+            <p>${c3 ? '✓' : '✕'} <strong>c) Koeficient plánovaného využití k<sub>p</sub>:</strong> ${fmtNum(task.qPlan)} / ${fmtNum(task.expected.qp)} = <strong>${fmtNum(task.expected.kp, 2)} %</strong>.</p>
+            <p>${c4 ? '✓' : '✕'} <strong>d) Koeficient intenzivního využití k<sub>int</sub>:</strong> t<sub>k</sub> / t<sub>plán</sub> = ${task.tkMin} / ${task.tPlanMin} = <strong>${fmtNum(task.expected.kint, 2)} %</strong>.</p>
+            <p>${c5 ? '✓' : '✕'} <strong>e) Koeficient extenzivního využití k<sub>ext</sub>:</strong> (${fmtNum(task.qPlan)} × ${task.tPlanMin}) / ${fmtNum(task.expected.tv * 60)} = <strong>${fmtNum(task.expected.kext, 2)} %</strong> (kontrola: k<sub>int</sub> × k<sub>ext</sub> = k<sub>p</sub>).</p>
+            <p>${c6 ? '✓' : '✕'} <strong>f) Minimální počet strojů:</strong> ${fmtNum(task.qTarget)} / ${fmtNum(task.expected.qp)} = ${fmtNum(task.qTarget / task.expected.qp, 2)} → zaokrouhlujeme vždy NAHORU = <strong>${task.expected.minMachines} stroje/ů</strong>.</p>
+          </div>
+        `;
+        return { passed, explanation };
+      }
+
+      if (task.module === 'cv3' && task.subMode === 'B') {
+        const uArea = parseUserNumber(document.getElementById(`${prefix}-area`)?.value);
+        const uConc = parseUserNumber(document.getElementById(`${prefix}-conc`)?.value);
+        const uQreas = parseUserNumber(document.getElementById(`${prefix}-qreas`)?.value);
+        const uQform = parseUserNumber(document.getElementById(`${prefix}-qform`)?.value);
+
+        const c1 = isApproxEqual(uArea, task.expected.prodArea, 0.002, 1);
+        const c2 = uConc === task.expected.concurrentUnits;
+        const c3 = uQreas === task.expected.qpReasoning;
+        const c4 = isApproxEqual(uQform, task.expected.qpFormula, 0.005, 2);
+        const passed = c1 && c2 && c3 && c4;
+
+        const explanation = `
+          <div class="p-4 rounded-xl border ${passed ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-red-50 border-red-300 text-red-950'} text-xs sm:text-sm space-y-1.5">
+            <div class="font-bold text-base">${passed ? '🎉 Výborně! Plošná kapacita je kompletně správně.' : '⚠️ Rozbor plošné kapacity krok za krokem:'}</div>
+            <p>${c1 ? '✓' : '✕'} <strong>a) Výrobní plocha:</strong> ${fmtNum(task.totalArea)} × (1 − ${task.auxPct / 100}) = <strong>${fmtNum(task.expected.prodArea)} m²</strong>.</p>
+            <p>${c2 ? '✓' : '✕'} <strong>b) Současně montované výrobky:</strong> Plocha na 1 ks = (${task.lengthM} × ${task.widthM}) × ${task.zonePct / 100} = ${fmtNum(task.expected.neededAreaPerUnit, 1)} m². Počet míst = ${fmtNum(task.expected.prodArea)} / ${fmtNum(task.expected.neededAreaPerUnit, 1)} = ${fmtNum(task.expected.prodArea / task.expected.neededAreaPerUnit, 2)} → dolů = <strong>${task.expected.concurrentUnits} ks</strong>.</p>
+            <p>${c3 ? '✓' : '✕'} <strong>c) Roční kapacita úvahou:</strong> Počet obratů = ${task.days} dnů / ${task.cycleDays} dnů = ${fmtNum(task.expected.turnsExact, 2)} → celých cyklů = ${task.expected.turnsFloor}. Kapacita = ${task.expected.concurrentUnits} × ${task.expected.turnsFloor} = <strong>${fmtNum(task.expected.qpReasoning)} ks</strong>.</p>
+            <p>${c4 ? '✓' : '✕'} <strong>d) Roční kapacita dle vzorce:</strong> T<sub>v</sub> = ${fmtNum(task.expected.tv)} hod, t<sub>k</sub> = ${task.cycleDays} × ${task.shifts} × ${task.shiftHours} = ${task.expected.cycleHours} hod/ks. Q<sub>p</sub> = ${task.expected.concurrentUnits} × (${fmtNum(task.expected.tv)} / ${task.expected.cycleHours}) = <strong>${fmtNum(task.expected.qpFormula, 2)} ks</strong>.</p>
+          </div>
+        `;
+        return { passed, explanation };
+      }
+
+      if (task.module === 'cv4' && task.subMode === 'A') {
+        const uRs = parseUserNumber(document.getElementById(`${prefix}-rs`)?.value);
+        const uUvn1 = parseUserNumber(document.getElementById(`${prefix}-uvn1`)?.value);
+        const uP1 = parseUserNumber(document.getElementById(`${prefix}-price1`)?.value);
+        const uUvn2 = parseUserNumber(document.getElementById(`${prefix}-uvn2`)?.value);
+        const uP2 = parseUserNumber(document.getElementById(`${prefix}-price2`)?.value);
+
+        const c1 = isApproxEqual(uRs, task.expected.rs, 0.008, 0.005);
+        const c2 = isApproxEqual(uUvn1, task.expected.uvn1, 0.005, 1);
+        const c3 = isApproxEqual(uP1, task.expected.price1, 0.005, 1.5);
+        const c4 = isApproxEqual(uUvn2, task.expected.uvn2, 0.005, 1);
+        const c5 = isApproxEqual(uP2, task.expected.price2, 0.005, 1.5);
+        const passed = c1 && c2 && c3 && c4 && c5;
+
+        const explanation = `
+          <div class="p-4 rounded-xl border ${passed ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-red-50 border-red-300 text-red-950'} text-xs sm:text-sm space-y-1.5">
+            <div class="font-bold text-base">${passed ? '🎉 Skvěle! Úplná kalkulace nákladů je správně.' : '⚠️ Rozbor úplné kalkulace krok za krokem:'}</div>
+            <p>${c1 ? '✓' : '✕'} <strong>1. Rozvrhová sazba RS:</strong> Celková základna = ${fmtNum(task.expected.totalBase)} Kč. RS = ${fmtNum(task.totalOverhead)} / ${fmtNum(task.expected.totalBase)} = <strong>${fmtNum(task.expected.rs, 4)} Kč/Kč</strong> (${fmtNum(task.expected.rs * 100, 2)} %).</p>
+            <p>${c2 ? '✓' : '✕'} <strong>2. ${task.prod1} – ÚVN:</strong> Přímé náklady (${fmtNum(task.pn1)} Kč) + Režie (${fmtNum(task.expected.ovh1, 2)} Kč) = <strong>${fmtNum(task.expected.uvn1, 2)} Kč/ks</strong>.</p>
+            <p>${c3 ? '✓' : '✕'} <strong>3. ${task.prod1} – Prodejní cena (+${task.markupPct} %):</strong> ${fmtNum(task.expected.uvn1, 2)} × ${1 + task.markupPct / 100} = <strong>${fmtNum(task.expected.price1, 2)} Kč/ks</strong>.</p>
+            <p>${c4 ? '✓' : '✕'} <strong>4. ${task.prod2} – ÚVN:</strong> Přímé náklady (${fmtNum(task.pn2)} Kč) + Režie (${fmtNum(task.expected.ovh2, 2)} Kč) = <strong>${fmtNum(task.expected.uvn2, 2)} Kč/ks</strong>.</p>
+            <p>${c5 ? '✓' : '✕'} <strong>5. ${task.prod2} – Prodejní cena (+${task.markupPct} %):</strong> ${fmtNum(task.expected.uvn2, 2)} × ${1 + task.markupPct / 100} = <strong>${fmtNum(task.expected.price2, 2)} Kč/ks</strong>.</p>
+          </div>
+        `;
+        return { passed, explanation };
+      }
+
+      if (task.module === 'cv4' && task.subMode === 'B') {
+        const uVr1 = parseUserNumber(document.getElementById(`${prefix}-vr1`)?.value);
+        const uPu1 = parseUserNumber(document.getElementById(`${prefix}-pu1`)?.value);
+        const uHr1 = parseUserNumber(document.getElementById(`${prefix}-hr1`)?.value);
+        const uRent1 = parseUserNumber(document.getElementById(`${prefix}-rent1`)?.value);
+        const uRent2 = parseUserNumber(document.getElementById(`${prefix}-rent2`)?.value);
+        const uProfit = parseUserNumber(document.getElementById(`${prefix}-profit`)?.value);
+        const uBetter = document.getElementById(`${prefix}-better`)?.value;
+
+        const c1 = isApproxEqual(uVr1, task.expected.vr1, 0.002, 0.5);
+        const c2 = isApproxEqual(uPu1, task.expected.pu1, 0.002, 0.5);
+        const c3 = isApproxEqual(uHr1, task.expected.hr1, 0.002, 0.5);
+        const c4 = isApproxEqual(uRent1, task.expected.rentPu1, 0.005, 0.2);
+        const c5 = isApproxEqual(uRent2, task.expected.rentPu2, 0.005, 0.2);
+        const c6 = isApproxEqual(uProfit, task.expected.profit, 0.002, 10);
+        const c7 = uBetter === task.expected.betterProd;
+        const passed = c1 && c2 && c3 && c4 && c5 && c6 && c7;
+
+        const betterName = task.expected.betterProd === '1' ? task.prod1 : task.prod2;
+
+        const explanation = `
+          <div class="p-4 rounded-xl border ${passed ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-red-50 border-red-300 text-red-950'} text-xs sm:text-sm space-y-1.5">
+            <div class="font-bold text-base">${passed ? '🎉 Výborně! Neúplnou kalkulaci máš v malíku.' : '⚠️ Rozbor neúplné kalkulace krok za krokem:'}</div>
+            <p>${c1 ? '✓' : '✕'} <strong>Variabilní režie (${task.prod1}):</strong> ${fmtNum(task.vn1)} − ${fmtNum(task.pn1)} = <strong>${fmtNum(task.expected.vr1)} Kč/ks</strong> (u ${task.prod2}: ${fmtNum(task.expected.vr2)} Kč/ks).</p>
+            <p>${c2 ? '✓' : '✕'} <strong>Příspěvek na úhradu PÚ (${task.prod1}):</strong> ${fmtNum(task.p1)} − ${fmtNum(task.vn1)} = <strong>${fmtNum(task.expected.pu1)} Kč/ks</strong> (u ${task.prod2}: ${fmtNum(task.expected.pu2)} Kč/ks).</p>
+            <p>${c3 ? '✓' : '✕'} <strong>Hrubé rozpětí HR (${task.prod1}):</strong> ${fmtNum(task.p1)} − ${fmtNum(task.pn1)} = <strong>${fmtNum(task.expected.hr1)} Kč/ks</strong> (HR je vyšší než PÚ o variabilní režii).</p>
+            <p>${c4 && c5 ? '✓' : '✕'} <strong>Rentabilita na bázi PÚ:</strong> ${task.prod1} = ${fmtNum(task.expected.pu1)} / ${fmtNum(task.p1)} = <strong>${fmtNum(task.expected.rentPu1, 2)} %</strong>; ${task.prod2} = ${fmtNum(task.expected.pu2)} / ${fmtNum(task.p2)} = <strong>${fmtNum(task.expected.rentPu2, 2)} %</strong>.</p>
+            <p>${c6 ? '✓' : '✕'} <strong>Celkový zisk podniku:</strong> (${fmtNum(task.q1)} × ${fmtNum(task.expected.pu1)}) + (${fmtNum(task.q2)} × ${fmtNum(task.expected.pu2)}) − ${fmtNum(task.fn)} = <strong>${fmtNum(task.expected.profit)} Kč/rok</strong>.</p>
+            <p>${c7 ? '✓' : '✕'} <strong>Výhodnější výrobek:</strong> <strong>${betterName}</strong> (má vyšší relativní příspěvek na úhradu na 1 Kč tržeb).</p>
+          </div>
+        `;
+        return { passed, explanation };
+      }
+
+      if (task.module === 'cv5' && task.subMode === 'A') {
+        const uQbz = parseUserNumber(document.getElementById(`${prefix}-qbz`)?.value);
+        const uCrit = parseUserNumber(document.getElementById(`${prefix}-crit`)?.value);
+        const uKb = parseUserNumber(document.getElementById(`${prefix}-kb`)?.value);
+        const uQz = parseUserNumber(document.getElementById(`${prefix}-qz`)?.value);
+        const uMaxz = parseUserNumber(document.getElementById(`${prefix}-maxz`)?.value);
+
+        const c1 = isApproxEqual(uQbz, task.expected.qBz, 0.002, 1);
+        const c2 = isApproxEqual(uCrit, task.expected.critUtil, 0.005, 0.2);
+        const c3 = isApproxEqual(uKb, task.expected.safetyCoeff, 0.005, 0.2);
+        const c4 = isApproxEqual(uQz, task.expected.qTargetProfit, 0.002, 1);
+        const c5 = isApproxEqual(uMaxz, task.expected.maxProfit, 0.002, 10);
+        const passed = c1 && c2 && c3 && c4 && c5;
+
+        drawBreakEvenChart(`bz-canvas-${prefix}`, task);
+
+        const explanation = `
+          <div class="p-4 rounded-xl border ${passed ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-red-50 border-red-300 text-red-950'} text-xs sm:text-sm space-y-1.5">
+            <div class="font-bold text-base">${passed ? '🎉 Skvěle! Kompletní analýza bodu zvratu je správně.' : '⚠️ Rozbor analýzy bodu zvratu:'}</div>
+            <p>${c1 ? '✓' : '✕'} <strong>a) Bod zvratu q<sub>BZ</sub>:</strong> ${fmtNum(task.fc)} / (${fmtNum(task.p)} − ${fmtNum(task.avc)}) = ${fmtNum(task.fc)} / ${fmtNum(task.expected.unitMargin)} = <strong>${fmtNum(task.expected.qBz)} ks</strong>.</p>
+            <p>${c2 ? '✓' : '✕'} <strong>b) Kritické využití kapacity:</strong> ${fmtNum(task.expected.qBz)} / ${fmtNum(task.qp)} = <strong>${fmtNum(task.expected.critUtil, 2)} %</strong>.</p>
+            <p>${c3 ? '✓' : '✕'} <strong>c) Koeficient bezpečnosti k<sub>B</sub>:</strong> (${fmtNum(task.qPlan)} − ${fmtNum(task.expected.qBz)}) / ${fmtNum(task.qPlan)} = <strong>${fmtNum(task.expected.safetyCoeff, 2)} %</strong> (o tolik % může poptávka klesnout, než firma spadne do ztráty).</p>
+            <p>${c4 ? '✓' : '✕'} <strong>d) Objem pro zisk ${fmtNum(task.targetProfit)} Kč:</strong> (${fmtNum(task.fc)} + ${fmtNum(task.targetProfit)}) / ${fmtNum(task.expected.unitMargin)} = <strong>${fmtNum(task.expected.qTargetProfit)} ks</strong>.</p>
+            <p>${c5 ? '✓' : '✕'} <strong>e) Maximální zisk při plné kapacitě:</strong> (${fmtNum(task.qp)} × ${fmtNum(task.expected.unitMargin)}) − ${fmtNum(task.fc)} = <strong>${fmtNum(task.expected.maxProfit)} Kč</strong>.</p>
+          </div>
+        `;
+        return { passed, explanation };
+      }
+
+      if (task.module === 'cv5' && task.subMode === 'B') {
+        const uQbreak = parseUserNumber(document.getElementById(`${prefix}-qbreak`)?.value);
+        const uTech = document.getElementById(`${prefix}-tech`)?.value;
+
+        const c1 = isApproxEqual(uQbreak, task.expected.qBreak, 0.002, 1);
+        const c2 = uTech === task.expected.betterTech;
+        const passed = c1 && c2;
+
+        const explanation = `
+          <div class="p-4 rounded-xl border ${passed ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-red-50 border-red-300 text-red-950'} text-xs sm:text-sm space-y-1.5">
+            <div class="font-bold text-base">${passed ? '🎉 Výborně! Volba technologie je správná.' : '⚠️ Rozbor porovnání nákladových funkcí:'}</div>
+            <p>${c1 ? '✓' : '✕'} <strong>1. Bod lhostejnosti q*:</strong> ${fmtNum(task.fc1)} + ${task.avc1}·q = ${fmtNum(task.fc2)} + ${task.avc2}·q → ${task.avc1 - task.avc2}·q = ${fmtNum(task.fc2 - task.fc1)} → <strong>q* = ${fmtNum(task.expected.qBreak)} ks</strong>.</p>
+            <p>${c2 ? '✓' : '✕'} <strong>2. Výhodnější technologie při ${fmtNum(task.qPlanned)} ks:</strong> <strong>Varianta ${task.expected.betterTech}</strong> (C<sub>1</sub> = ${fmtNum(task.expected.cost1AtPlan)} Kč vs. C<sub>2</sub> = ${fmtNum(task.expected.cost2AtPlan)} Kč).</p>
+          </div>
+        `;
+        return { passed, explanation };
+      }
+
+      return { passed: false, explanation: '' };
+    }
+
+    function checkSingleTask() {
+      const task = state.currentTask;
+      if (!task) return;
+      const wasAlreadyChecked = task.checked;
+      const result = evaluateTask(task, 'single');
+
+      // Re-render table rows for cv2A and cv2B so inline badges appear
+      if (task.module === 'cv2' && (task.subMode === 'A' || task.subMode === 'B')) {
+        renderWorkspace();
+      }
+
+      const fbBox = document.getElementById('feedback-single');
+      if (fbBox) fbBox.innerHTML = result.explanation;
+
+      if (!wasAlreadyChecked) {
+        recordAttempt(result.passed);
+      }
+
+      if (result.passed) {
+        showToast('Skvělá práce! Všechny odpovědi jsou správně. Můžeš zkusit další příklad.', 'success');
+      } else {
+        showToast('Některé položky nejsou správně. Podívej se na podrobné vysvětlení níže.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 6. MIXED MOCK EXAM MODE (6 RANDOM TASKS ACROSS CV. 2–5)
+    // =========================================================================
+
+    function startNewMockTest() {
+      hideToast();
+      const tasks = [
+        generateCv2ModeA(),
+        pickRandom([generateCv2ModeB(4), generateCv2ModeC()]),
+        generateCv3ModeA(),
+        generateCv4ModeA(),
+        generateCv4ModeB(),
+        pickRandom([generateCv5ModeA(), generateCv5ModeB()]),
+      ];
+
+      state.testSession = {
+        tasks,
+        submitted: false,
+        score: 0,
+        results: [],
+      };
+      renderMockTest();
+    }
+
+    function submitMockTest() {
+      const session = state.testSession;
+      if (!session || session.submitted) return;
+
+      let score = 0;
+      const results = session.tasks.map((task, idx) => {
+        const res = evaluateTask(task, `test-${idx}`);
+        if (res.passed) score++;
+        return res;
+      });
+
+      session.submitted = true;
+      session.score = score;
+      session.results = results;
+
+      recordAttempt(score >= 4); // Passing grade >= 4/6 (67%)
+      renderMockTest();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderMockTest() {
+      const container = document.getElementById('app-workspace');
+      const session = state.testSession;
+      if (!session) return;
+
+      const pct = Math.round((session.score / session.tasks.length) * 100);
+      const passedExam = pct >= 60;
+
+      const summaryBanner = session.submitted
+        ? `
+          <div class="mb-6 p-5 rounded-2xl border-2 ${
+            passedExam ? 'bg-emerald-50 border-emerald-400 text-emerald-950' : 'bg-red-50 border-red-400 text-red-950'
+          } shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider opacity-80">Výsledek zkušebního zápočtového testu</div>
+                <h3 class="text-xl sm:text-2xl font-extrabold mt-0.5">
+                  ${passedExam ? '🎓 ZÁPOČET SPLNĚN!' : '📚 ZATÍM NESPLNĚNO – PROCVIČ SI SLABŠÍ MÍSTA'} (${session.score} / ${session.tasks.length} úloh • ${pct} %)
+                </h3>
+                <p class="text-xs sm:text-sm mt-1">
+                  Hranice úspěšnosti u zápočtu bývá obvykle 60 %. Níže najdeš kompletní vyhodnocení každé úlohy krok za krokem.
+                </p>
+              </div>
+              <button onclick="startNewMockTest()" class="bg-[#1B365D] hover:bg-[#2C5282] text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-sm cursor-pointer">
+                🔄 Vygenerovat nový test
+              </button>
+            </div>
+          </div>
+        `
+        : `
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200 mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#1B365D]">Zkušební zápočtový test (6 namíchaných úloh z Cv. 2–5)</h2>
+              <p class="text-xs sm:text-sm text-slate-600">Vyplň všechny příklady níže a klikni na tlačítko <strong>Odevzdat a vyhodnotit test</strong> na konci stránky.</p>
+            </div>
+            <button onclick="startNewMockTest()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm cursor-pointer">
+              🔄 Namíchat jinou variantu testu
+            </button>
+          </div>
+        `;
+
+      const tasksHtml = session.tasks
+        .map((task, idx) => {
+          const resultBlock = session.submitted && session.results[idx]
+            ? `<div class="mt-4">${session.results[idx].explanation}</div>`
+            : '';
+          return `
+            <div class="mb-6">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="px-3 py-1 rounded-lg bg-[#1B365D] text-white text-xs font-bold">ÚLOHA ${idx + 1} z 6</span>
+              </div>
+              ${renderTaskCard(task, `test-${idx}`)}
+              ${resultBlock}
+            </div>
+          `;
+        })
+        .join('');
+
+      const bottomSubmit = !session.submitted
+        ? `
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+            <div class="text-xs sm:text-sm text-slate-600">
+              Máš vyplněné všechny příklady? Po odevzdání se zobrazí celkové skóre i kompletní rozbor.
+            </div>
+            <button onclick="submitMockTest()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-xl text-sm sm:text-base shadow-md cursor-pointer">
+              ✓ Odevzdat a vyhodnotit test
+            </button>
+          </div>
+        `
+        : '';
+
+      container.innerHTML = summaryBanner + tasksHtml + bottomSubmit;
+
+      // Render canvas chart if Cv.5 Mode A is in the test
+      session.tasks.forEach((task, idx) => {
+        if (task.module === 'cv5' && task.subMode === 'A') {
+          drawBreakEvenChart(`bz-canvas-test-${idx}`, task);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      if (state.activeModule === 'cv5' && state.subMode.cv5 === 'A' && state.currentTask) {
+        drawBreakEvenChart('bz-canvas-single', state.currentTask);
+      } else if (state.activeModule === 'test' && state.testSession) {
+        state.testSession.tasks.forEach((t, i) => {
+          if (t.module === 'cv5' && t.subMode === 'A') {
+            drawBreakEvenChart(`bz-canvas-test-${i}`, t);
+          }
+        });
+      }
+    });
+
+    window.onload = function () {
+      updateStatsUI();
+      switchModule('cv2');
+    };
+  </script>
+</body>
+</html>
